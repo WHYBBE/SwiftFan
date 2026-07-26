@@ -19,6 +19,9 @@ struct FanInfo: Identifiable, Equatable {
         let p = Swift.min(100, Swift.max(0, percent)) / 100
         return minRPM + (maxRPM - minRPM) * p
     }
+
+    /// 持续高转速提示阈值（避免误拖到过高转速）
+    static let highRPMWarningThreshold: Double = 3000
 }
 
 struct TemperatureSensor: Identifiable, Equatable {

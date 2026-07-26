@@ -4,10 +4,36 @@ struct CurveEditorView: View {
     @ObservedObject var controller: FanController
     @State private var editingCurve: FanCurve
     @State private var selectedPointID: UUID?
+    @State private var showHighRPMAlert = false
+    @State private var highRPMAlertMessage = ""
+    /// 同一编辑会话内只弹一次，避免拖动时反复打断
+    @State private var didAlertHighRPMThisSession = false
 
     init(controller: FanController) {
         self.controller = controller
         _editingCurve = State(initialValue: controller.activeCurve)
+    }
+
+    private var fanMinRPM: Double {
+        controller.fans.map(\.minRPM).min() ?? 1000
+    }
+
+    private var fanMaxRPM: Double {
+        controller.fans.map(\.maxRPM).max() ?? 6000
+    }
+
+    private var highRPMPoints: [(percent: Double, rpm: Double)] {
+        let threshold = FanInfo.highRPMWarningThreshold
+        return editingCurve.points.compactMap { point in
+            let rpm = FanInfo.rpm(fromPercent: point.rpmPercent, min: fanMinRPM, max: fanMaxRPM)
+            return rpm > threshold ? (point.rpmPercent, rpm) : nil
+        }
+    }
+
+    private var maxCurveRPM: Double {
+        editingCurve.points
+            .map { FanInfo.rpm(fromPercent: $0.rpmPercent, min: fanMinRPM, max: fanMaxRPM) }
+            .max() ?? 0
     }
 
     var body: some View {
@@ -22,6 +48,7 @@ struct CurveEditorView: View {
                         if let id, let curve = controller.curves.first(where: { $0.id == id }) {
                             controller.selectCurve(curve)
                             editingCurve = curve
+                            didAlertHighRPMThisSession = false
                         }
                     }
                 )) {
@@ -35,6 +62,7 @@ struct CurveEditorView: View {
                 Button {
                     controller.addCurve()
                     editingCurve = controller.activeCurve
+                    didAlertHighRPMThisSession = false
                 } label: {
                     Image(systemName: "plus")
                 }
@@ -43,6 +71,7 @@ struct CurveEditorView: View {
                 Button(role: .destructive) {
                     controller.deleteCurve(editingCurve)
                     editingCurve = controller.activeCurve
+                    didAlertHighRPMThisSession = false
                 } label: {
                     Image(systemName: "trash")
                 }
@@ -56,26 +85,42 @@ struct CurveEditorView: View {
                     controller.updateCurve(editingCurve)
                 }
 
+            if !highRPMPoints.isEmpty {
+                highRPMWarningBanner
+            }
+
             CurveCanvas(
                 points: $editingCurve.points,
                 selectedPointID: $selectedPointID,
                 currentTemp: controller.primaryTemperature,
-                currentPercent: controller.appliedPercent
+                currentPercent: controller.appliedPercent,
+                highRPMThresholdPercent: highRPMThresholdPercent,
+                fanMinRPM: fanMinRPM,
+                fanMaxRPM: fanMaxRPM
             )
             .frame(height: 220)
             .background(Color(nsColor: .controlBackgroundColor))
             .clipShape(RoundedRectangle(cornerRadius: 10))
             .overlay(
                 RoundedRectangle(cornerRadius: 10)
-                    .stroke(Color.secondary.opacity(0.2))
+                    .stroke(
+                        highRPMPoints.isEmpty ? Color.secondary.opacity(0.2) : Color.orange.opacity(0.6),
+                        lineWidth: highRPMPoints.isEmpty ? 1 : 1.5
+                    )
             )
             .onChange(of: editingCurve.points) { _ in
                 editingCurve.normalize()
                 controller.updateCurve(editingCurve)
+                evaluateHighRPMWarning()
             }
 
             if let id = selectedPointID,
                let index = editingCurve.points.firstIndex(where: { $0.id == id }) {
+                let pointRPM = FanInfo.rpm(
+                    fromPercent: editingCurve.points[index].rpmPercent,
+                    min: fanMinRPM,
+                    max: fanMaxRPM
+                )
                 HStack(spacing: 16) {
                     VStack(alignment: .leading) {
                         Text("温度 °C")
@@ -105,8 +150,14 @@ struct CurveEditorView: View {
                             in: 0...100,
                             step: 1
                         )
-                        Text("\(Int(editingCurve.points[index].rpmPercent))%")
-                            .monospacedDigit()
+                        HStack(spacing: 6) {
+                            Text("\(Int(editingCurve.points[index].rpmPercent))%")
+                                .monospacedDigit()
+                            Text("≈ \(Int(pointRPM)) RPM")
+                                .font(.caption)
+                                .monospacedDigit()
+                                .foregroundStyle(pointRPM > FanInfo.highRPMWarningThreshold ? .orange : .secondary)
+                        }
                     }
 
                     Button("删除点") {
@@ -118,7 +169,7 @@ struct CurveEditorView: View {
                     .disabled(editingCurve.points.count <= 2)
                 }
             } else {
-                Text("点击曲线上的点进行编辑，或双击空白处添加点")
+                Text("点击曲线上的点进行编辑，或双击空白处添加点。转速超过 \(Int(FanInfo.highRPMWarningThreshold)) RPM 会提示。")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -137,15 +188,63 @@ struct CurveEditorView: View {
                 Spacer()
 
                 if let temp = controller.primaryTemperature {
-                    Text("当前 \(String(format: "%.1f", temp))°C → \(Int(editingCurve.rpmPercent(for: temp)))%")
+                    let p = editingCurve.rpmPercent(for: temp)
+                    let rpm = FanInfo.rpm(fromPercent: p, min: fanMinRPM, max: fanMaxRPM)
+                    Text("当前 \(String(format: "%.1f", temp))°C → \(Int(p))% (≈\(Int(rpm)) RPM)")
                         .font(.callout.monospacedDigit())
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(rpm > FanInfo.highRPMWarningThreshold ? .orange : .secondary)
                 }
             }
         }
         .onChange(of: controller.selectedCurveID) { _ in
             editingCurve = controller.activeCurve
+            didAlertHighRPMThisSession = false
         }
+        .onAppear {
+            evaluateHighRPMWarning()
+        }
+        .alert("高转速警告", isPresented: $showHighRPMAlert) {
+            Button("知道了", role: .cancel) {}
+        } message: {
+            Text(highRPMAlertMessage)
+        }
+    }
+
+    private var highRPMThresholdPercent: Double {
+        let span = fanMaxRPM - fanMinRPM
+        guard span > 0 else { return 100 }
+        let p = (FanInfo.highRPMWarningThreshold - fanMinRPM) / span * 100
+        return min(100, max(0, p))
+    }
+
+    private var highRPMWarningBanner: some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: "exclamationmark.triangle.fill")
+                .foregroundStyle(.orange)
+            VStack(alignment: .leading, spacing: 4) {
+                Text("曲线含超过 \(Int(FanInfo.highRPMWarningThreshold)) RPM 的点")
+                    .font(.callout.weight(.semibold))
+                Text("最高约 \(Int(maxCurveRPM)) RPM。长时间高转速会增加噪音、功耗与风扇磨损，请确认有必要再使用。")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(10)
+        .background(Color.orange.opacity(0.12))
+        .clipShape(RoundedRectangle(cornerRadius: 8))
+    }
+
+    private func evaluateHighRPMWarning() {
+        guard let peak = highRPMPoints.max(by: { $0.rpm < $1.rpm }) else { return }
+        guard !didAlertHighRPMThisSession else { return }
+        didAlertHighRPMThisSession = true
+        highRPMAlertMessage = """
+        当前曲线中有控制点对应约 \(Int(peak.rpm)) RPM（\(Int(peak.percent))%），已超过 \(Int(FanInfo.highRPMWarningThreshold)) RPM。
+
+        持续高转速可能加速风扇磨损并产生较大噪音。建议仅在高温负载时短暂使用，或将曲线点调低。
+        """
+        showHighRPMAlert = true
     }
 }
 
@@ -156,6 +255,9 @@ struct CurveCanvas: View {
     @Binding var selectedPointID: UUID?
     var currentTemp: Double?
     var currentPercent: Double?
+    var highRPMThresholdPercent: Double = 100
+    var fanMinRPM: Double = 1000
+    var fanMaxRPM: Double = 6000
 
     private let tempRange: ClosedRange<Double> = 30...100
     private let rpmRange: ClosedRange<Double> = 0...100
@@ -165,6 +267,7 @@ struct CurveCanvas: View {
             let size = geo.size
             ZStack {
                 grid(in: size)
+                highRPMZone(in: size)
 
                 // 曲线路径
                 Path { path in
@@ -190,8 +293,14 @@ struct CurveCanvas: View {
                 // 控制点
                 ForEach(points) { point in
                     let pos = position(for: point, in: size)
+                    let rpm = FanInfo.rpm(fromPercent: point.rpmPercent, min: fanMinRPM, max: fanMaxRPM)
+                    let isHigh = rpm > FanInfo.highRPMWarningThreshold
                     Circle()
-                        .fill(selectedPointID == point.id ? Color.accentColor : Color.primary)
+                        .fill(
+                            selectedPointID == point.id
+                                ? (isHigh ? Color.orange : Color.accentColor)
+                                : (isHigh ? Color.orange : Color.primary)
+                        )
                         .frame(width: selectedPointID == point.id ? 12 : 9, height: selectedPointID == point.id ? 12 : 9)
                         .overlay(
                             Circle().stroke(Color(nsColor: .windowBackgroundColor), lineWidth: 2)
@@ -223,6 +332,30 @@ struct CurveCanvas: View {
             }
             .padding(8)
         }
+    }
+
+    private func highRPMZone(in size: CGSize) -> some View {
+        let threshold = min(100, max(0, highRPMThresholdPercent))
+        guard threshold < 100 else { return AnyView(EmptyView()) }
+        let y = size.height - CGFloat(threshold / 100) * size.height
+        return AnyView(
+            ZStack(alignment: .topLeading) {
+                Rectangle()
+                    .fill(Color.orange.opacity(0.08))
+                    .frame(height: max(0, y))
+                Path { path in
+                    path.move(to: CGPoint(x: 0, y: y))
+                    path.addLine(to: CGPoint(x: size.width, y: y))
+                }
+                .stroke(Color.orange.opacity(0.45), style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
+                Text("\(Int(FanInfo.highRPMWarningThreshold))+ RPM")
+                    .font(.caption2)
+                    .foregroundStyle(.orange)
+                    .padding(.leading, 6)
+                    .padding(.top, 2)
+                    .offset(y: max(0, y - 16))
+            }
+        )
     }
 
     private func grid(in size: CGSize) -> some View {
