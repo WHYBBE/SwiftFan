@@ -10,17 +10,31 @@ let package = Package(
         .executable(name: "SwiftFan", targets: ["SwiftFan"])
     ],
     targets: [
+        .target(
+            name: "CSMC",
+            path: "Sources/CSMC",
+            publicHeadersPath: "include",
+            linkerSettings: [
+                .linkedFramework("IOKit")
+            ]
+        ),
         .executableTarget(
             name: "SwiftFan",
+            dependencies: ["CSMC"],
             path: "Sources/SwiftFan",
             exclude: ["Resources/Info.plist"],
-            resources: [
-                .process("Resources")
-            ],
             linkerSettings: [
                 .linkedFramework("IOKit"),
                 .linkedFramework("AppKit"),
                 .linkedFramework("SwiftUI")
+            ]
+        ),
+        .executableTarget(
+            name: "SMCProbe",
+            dependencies: ["CSMC"],
+            path: "Sources/SMCProbe",
+            linkerSettings: [
+                .linkedFramework("IOKit")
             ]
         )
     ]

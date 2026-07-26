@@ -1,5 +1,6 @@
 import Foundation
 import Combine
+import AppKit
 
 @MainActor
 final class FanController: ObservableObject {
@@ -13,6 +14,8 @@ final class FanController: ObservableObject {
     @Published private(set) var isDemoMode = false
     @Published private(set) var platform: HardwarePlatform = .unknown
     @Published private(set) var appliedPercent: Double = 0
+    @Published private(set) var dataSource: String = "—"
+    @Published private(set) var diagnosticsText: String = ""
 
     @Published var mode: ControlMode = .auto {
         didSet { persistSettings(); applyControl() }
@@ -49,6 +52,7 @@ final class FanController: ObservableObject {
     private let smc = SMCService.shared
     private var timer: Timer?
     private let defaults = UserDefaults.standard
+    private var writeDenied = false
 
     private enum Keys {
         static let mode = "controlMode"
@@ -70,42 +74,78 @@ final class FanController: ObservableObject {
         loadSettings()
         platform = smc.platform
         smcAvailable = smc.open()
-        if !smcAvailable {
-            isDemoMode = true
-            lastError = "无法连接 AppleSMC，已进入演示模式"
-            seedDemoData()
-        }
+        diagnosticsText = smc.diagnostics()
         refresh()
         restartTimer()
     }
 
     func refresh() {
-        if isDemoMode {
-            updateDemoData()
+        smcAvailable = smc.open()
+        diagnosticsText = smc.diagnostics()
+
+        var nextFans: [FanInfo] = []
+        var nextSensors: [TemperatureSensor] = []
+        var source = "无数据"
+
+        if smcAvailable {
+            nextFans = smc.readFans()
+            nextSensors = smc.readTemperatures()
+            if !nextFans.isEmpty || !nextSensors.isEmpty {
+                source = "AppleSMC"
+                isDemoMode = false
+                lastError = nil
+            }
+        }
+
+        // 热状态兜底（无精确温度时仍可驱动曲线）
+        if nextSensors.isEmpty {
+            if let approx = Self.approximateTemperatureFromThermalState() {
+                nextSensors = [
+                    TemperatureSensor(
+                        id: "thermal",
+                        key: "THER",
+                        name: "系统热状态估算",
+                        celsius: approx
+                    )
+                ]
+                source = source == "无数据" ? "热状态估算" : source + "+热状态"
+                lastError = smcAvailable
+                    ? "SMC 已连接但未读到温度 key，已用热状态估算"
+                    : "SMC 不可用，已用热状态估算"
+            }
+        }
+
+        // 仍无风扇时不强制 demo，展示真实空状态 + 诊断
+        if nextFans.isEmpty && nextSensors.isEmpty {
+            isDemoMode = false
+            dataSource = "无数据"
+            fans = []
+            sensors = []
+            primaryTemperature = nil
+            lastError = smcAvailable
+                ? "SMC 已连接但无风扇/温度数据（见设置中的诊断）"
+                : "无法连接 AppleSMC"
             applyControl()
             return
         }
 
-        guard smc.open() else {
-            smcAvailable = false
-            isDemoMode = true
-            lastError = "SMC 连接失败"
-            seedDemoData()
-            return
-        }
-
-        smcAvailable = true
-        fans = smc.readFans()
-        sensors = smc.readTemperatures()
-        primaryTemperature = smc.primaryTemperature() ?? sensors.map(\.celsius).max()
+        fans = nextFans
+        sensors = nextSensors
+        primaryTemperature = smc.primaryTemperature() ?? nextSensors.map(\.celsius).max()
+        dataSource = source
+        isDemoMode = false
         applyControl()
+    }
+
+    func runDiagnostics() -> String {
+        let text = smc.diagnostics()
+        diagnosticsText = text
+        return text
     }
 
     func selectCurve(_ curve: FanCurve) {
         selectedCurveID = curve.id
-        if mode == .auto {
-            applyControl()
-        }
+        if mode == .auto { applyControl() }
     }
 
     func updateCurve(_ curve: FanCurve) {
@@ -114,9 +154,7 @@ final class FanController: ObservableObject {
             updated.normalize()
             curves[index] = updated
         }
-        if mode == .auto {
-            applyControl()
-        }
+        if mode == .auto { applyControl() }
     }
 
     func addCurve() {
@@ -135,16 +173,18 @@ final class FanController: ObservableObject {
 
     func restoreSystemControl() {
         mode = .system
-        if !isDemoMode {
-            smc.releaseAllFans()
-        }
+        smc.releaseAllFans()
+        writeDenied = false
         refresh()
     }
 
     // MARK: - Control
 
     private func applyControl() {
-        guard let temp = primaryTemperature else { return }
+        guard let temp = primaryTemperature else {
+            appliedPercent = fans.first?.percent ?? 0
+            return
+        }
 
         switch mode {
         case .auto:
@@ -156,33 +196,39 @@ final class FanController: ObservableObject {
             applyPercentToFans(manualPercent)
         case .system:
             appliedPercent = fans.first?.percent ?? 0
-            if !isDemoMode {
-                smc.releaseAllFans()
-            }
+            smc.releaseAllFans()
+            writeDenied = false
         }
     }
 
     private func applyPercentToFans(_ percent: Double) {
-        if isDemoMode {
-            fans = fans.map { fan in
-                var copy = fan
-                copy.targetRPM = FanInfo.rpm(fromPercent: percent, min: copy.minRPM, max: copy.maxRPM)
-                // 模拟转速缓慢接近目标
-                copy.currentRPM = copy.currentRPM * 0.7 + copy.targetRPM * 0.3
-                copy.isForced = mode != .system
-                return copy
-            }
+        guard !fans.isEmpty else { return }
+        guard mode != .system else { return }
+
+        if writeDenied {
             return
         }
 
+        var anySuccess = false
+        var anyAttempt = false
         for fan in fans {
             let rpm = FanInfo.rpm(fromPercent: percent, min: fan.minRPM, max: fan.maxRPM)
-            let ok = smc.setFanTargetRPM(fan.id, rpm: rpm)
-            if !ok {
-                lastError = "写入风扇 \(fan.name) 失败（可能需要 root 或 Apple Silicon 受限）"
+            anyAttempt = true
+            if smc.setFanTargetRPM(fan.id, rpm: rpm) {
+                anySuccess = true
             }
         }
-        fans = smc.readFans()
+
+        if anyAttempt && !anySuccess {
+            writeDenied = true
+            lastError = "风扇写入被拒绝（Apple Silicon 常见限制）。读数仍可用；控制需第三方驱动或仅 Intel 有效。"
+        }
+
+        // 写后重读
+        let refreshed = smc.readFans()
+        if !refreshed.isEmpty {
+            fans = refreshed
+        }
     }
 
     // MARK: - Timer
@@ -196,37 +242,16 @@ final class FanController: ObservableObject {
         }
     }
 
-    // MARK: - Demo
+    // MARK: - Thermal fallback
 
-    private func seedDemoData() {
-        fans = [
-            FanInfo(id: 0, name: "Left Fan", currentRPM: 2200, minRPM: 1200, maxRPM: 5900, targetRPM: 2200, isForced: false),
-            FanInfo(id: 1, name: "Right Fan", currentRPM: 2100, minRPM: 1200, maxRPM: 5900, targetRPM: 2100, isForced: false)
-        ]
-        primaryTemperature = 58
-        sensors = [
-            TemperatureSensor(id: "TC0P", key: "TC0P", name: "CPU 附近", celsius: 58),
-            TemperatureSensor(id: "TG0P", key: "TG0P", name: "GPU 附近", celsius: 52),
-            TemperatureSensor(id: "Ts0P", key: "Ts0P", name: "皮肤", celsius: 38)
-        ]
-    }
-
-    private func updateDemoData() {
-        let base = primaryTemperature ?? 55
-        // 轻微波动
-        let delta = Double.random(in: -0.8...0.8)
-        let next = min(95, max(35, base + delta))
-        primaryTemperature = next
-        sensors = sensors.map { sensor in
-            var s = sensor
-            if sensor.key.hasPrefix("TC") {
-                s.celsius = next
-            } else if sensor.key.hasPrefix("TG") {
-                s.celsius = next - 5 + Double.random(in: -0.5...0.5)
-            } else {
-                s.celsius = max(30, next - 18 + Double.random(in: -0.3...0.3))
-            }
-            return s
+    /// 将 ProcessInfo.thermalState 映射为大致温度，保证曲线模式在无 SMC 温度时也能工作
+    private static func approximateTemperatureFromThermalState() -> Double? {
+        switch ProcessInfo.processInfo.thermalState {
+        case .nominal: return 45
+        case .fair: return 62
+        case .serious: return 78
+        case .critical: return 92
+        @unknown default: return 55
         }
     }
 

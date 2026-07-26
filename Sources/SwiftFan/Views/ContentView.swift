@@ -68,24 +68,22 @@ struct ContentView: View {
 
     private var sidebarFooter: some View {
         VStack(alignment: .leading, spacing: 6) {
-            if controller.isDemoMode {
-                Label("演示模式", systemImage: "exclamationmark.triangle.fill")
-                    .font(.caption)
-                    .foregroundStyle(.orange)
-            } else {
-                Label(
-                    controller.platform == .appleSilicon ? "Apple Silicon" : "Intel",
-                    systemImage: "cpu"
-                )
-                .font(.caption)
+            Label(
+                controller.platform == .appleSilicon ? "Apple Silicon" : "Intel",
+                systemImage: "cpu"
+            )
+            .font(.caption)
+            .foregroundStyle(.secondary)
+
+            Text("数据源: \(controller.dataSource)")
+                .font(.caption2)
                 .foregroundStyle(.secondary)
-            }
 
             if let err = controller.lastError {
                 Text(err)
                     .font(.caption2)
-                    .foregroundStyle(.red)
-                    .lineLimit(3)
+                    .foregroundStyle(.orange)
+                    .lineLimit(4)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -103,7 +101,7 @@ struct DashboardView: View {
                 HStack(spacing: 16) {
                     MetricCard(
                         title: "温度",
-                        value: controller.primaryTemperature.map { String(format: "%.1f°C" , $0) } ?? "--",
+                        value: controller.primaryTemperature.map { String(format: "%.1f°C", $0) } ?? "--",
                         icon: "thermometer.medium",
                         tint: tempColor
                     )
@@ -351,12 +349,24 @@ struct SettingsView: View {
             }
 
             Section("关于") {
-                LabeledContent("版本", value: "1.0.0")
+                LabeledContent("版本", value: "1.0.1")
                 LabeledContent("平台", value: platformText)
                 LabeledContent("SMC", value: controller.smcAvailable ? "已连接" : "不可用")
-                Text("在 Apple Silicon 上写入风扇转速可能被系统限制，读取温度通常可用。若写入失败会自动进入演示模式或保留上次读数。")
+                LabeledContent("数据源", value: controller.dataSource)
+                Text("Apple Silicon 上写入风扇常被系统限制；读数应通过 SMC 可用。若仍无数据，请查看下方诊断。")
                     .font(.callout)
                     .foregroundStyle(.secondary)
+            }
+
+            Section("SMC 诊断") {
+                Button("重新探测") {
+                    _ = controller.runDiagnostics()
+                    controller.refresh()
+                }
+                Text(controller.diagnosticsText.isEmpty ? "暂无" : controller.diagnosticsText)
+                    .font(.system(.caption, design: .monospaced))
+                    .textSelection(.enabled)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
 
             Section("安全提示") {
