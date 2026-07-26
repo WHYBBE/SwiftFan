@@ -7,7 +7,9 @@ let package = Package(
         .macOS(.v13)
     ],
     products: [
-        .executable(name: "SwiftFan", targets: ["SwiftFan"])
+        .executable(name: "SwiftFan", targets: ["SwiftFan"]),
+        .executable(name: "SwiftFanHelper", targets: ["SwiftFanHelper"]),
+        .executable(name: "SMCProbe", targets: ["SMCProbe"])
     ],
     targets: [
         .target(
@@ -27,6 +29,14 @@ let package = Package(
                 .linkedFramework("IOKit"),
                 .linkedFramework("AppKit"),
                 .linkedFramework("SwiftUI")
+            ]
+        ),
+        .executableTarget(
+            name: "SwiftFanHelper",
+            dependencies: ["CSMC"],
+            path: "Sources/SwiftFanHelper",
+            linkerSettings: [
+                .linkedFramework("IOKit")
             ]
         ),
         .executableTarget(

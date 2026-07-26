@@ -25,13 +25,13 @@ SPM 的 `executableTarget` **不会**自动生成 `.app` 包，也没有 Xcode A
 ## 构建与运行
 
 ```bash
-# 编译并运行
+# 编译并运行（读温度/风扇）
 ./scripts/run.sh
 
-# 若写风扇被拒绝，可尝试（主要对 Intel 更有效）
-./scripts/run.sh --sudo
+# 安装 root Helper（写风扇，与 iStat Menus 同思路，需管理员密码）
+./scripts/install-helper.sh
 
-# 打包 .app
+# 打包 .app（含 SwiftFanHelper）
 ./scripts/package-app.sh
 open dist/SwiftFan.app
 ```
@@ -42,6 +42,14 @@ open dist/SwiftFan.app
 swift build -c release
 .build/release/SwiftFan
 ```
+
+### 为什么写入需要 Helper？
+
+本机实测：用户态写 `F0Md` / `F0Tg` 返回 `kIOReturnNotPrivileged`（`0xe00002c1`）。  
+iStat Menus 通过 `/Library/.../com.bjango.istatmenus.daemon`（LaunchDaemon + root）写 SMC。  
+SwiftFan 同样提供 `SwiftFanHelper`：安装后监听 `/var/run/swiftfan.sock`，主程序经 socket 下发 `SET` / `RELEASE`。
+
+应用内：**设置 → 写入权限 → 安装 Helper…**（会弹出系统管理员密码框）。
 
 ## 使用
 

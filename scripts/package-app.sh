@@ -13,7 +13,8 @@ MACOS="$CONTENTS/MacOS"
 RESOURCES="$CONTENTS/Resources"
 
 echo "→ Building..."
-swift build -c release
+swift build -c release --product SwiftFan
+swift build -c release --product SwiftFanHelper
 
 echo "→ Packaging ${APP_NAME}.app..."
 rm -rf "$APP_DIR"
@@ -21,6 +22,12 @@ mkdir -p "$MACOS" "$RESOURCES"
 
 cp "$BUILD_DIR/$APP_NAME" "$MACOS/$APP_NAME"
 chmod +x "$MACOS/$APP_NAME"
+
+# 同包附带 helper，便于应用内「安装 Helper」定位
+if [[ -x "$BUILD_DIR/SwiftFanHelper" ]]; then
+  cp "$BUILD_DIR/SwiftFanHelper" "$MACOS/SwiftFanHelper"
+  chmod +x "$MACOS/SwiftFanHelper"
+fi
 
 # Info.plist
 cat > "$CONTENTS/Info.plist" <<'PLIST'

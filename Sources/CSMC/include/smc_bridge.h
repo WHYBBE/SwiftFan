@@ -9,7 +9,6 @@
 extern "C" {
 #endif
 
-/* 与 smcFanControl / VirtualSMC 用户态布局一致 */
 typedef struct {
     uint8_t major;
     uint8_t minor;
@@ -63,7 +62,6 @@ kern_return_t SMCBridgeCall(
     SMCBridgeKeyData *output
 );
 
-/* 读 key 元信息：成功返回 0，写出 size 与 type FourCC */
 int SMCBridgeGetKeyInfo(
     io_connect_t conn,
     const char *key,
@@ -71,7 +69,6 @@ int SMCBridgeGetKeyInfo(
     uint32_t *outType
 );
 
-/* 读原始字节，outLen 为入出参 */
 int SMCBridgeRead(
     io_connect_t conn,
     const char *key,
@@ -80,12 +77,14 @@ int SMCBridgeRead(
     uint32_t *outType
 );
 
-/* 写原始字节 */
+/* 返回 0 成功；负数为失败。*outIOReturn 可为空 */
 int SMCBridgeWrite(
     io_connect_t conn,
     const char *key,
     const uint8_t *bytes,
-    uint32_t len
+    uint32_t len,
+    kern_return_t *outIOReturn,
+    uint8_t *outSMCResult
 );
 
 size_t SMCBridgeStructSize(void);

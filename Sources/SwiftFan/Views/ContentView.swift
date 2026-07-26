@@ -79,6 +79,13 @@ struct ContentView: View {
                 .font(.caption2)
                 .foregroundStyle(.secondary)
 
+            Label(
+                controller.helperRunning ? "Helper 已就绪" : "Helper 未安装",
+                systemImage: controller.helperRunning ? "checkmark.shield.fill" : "lock.shield"
+            )
+            .font(.caption2)
+            .foregroundStyle(controller.helperRunning ? .green : .orange)
+
             if let err = controller.lastError {
                 Text(err)
                     .font(.caption2)
@@ -348,12 +355,39 @@ struct SettingsView: View {
                 }
             }
 
+            Section("写入权限 (Helper)") {
+                LabeledContent("Helper 状态") {
+                    Text(controller.helperRunning ? "运行中" : "未运行")
+                        .foregroundStyle(controller.helperRunning ? .green : .orange)
+                }
+                Text("Apple Silicon 上写入 F0Md/F0Tg 需要 root，与 iStat Menus 的 privileged daemon 相同。安装后即可用曲线/手动控速。")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                HStack {
+                    Button("安装 Helper…") {
+                        _ = controller.installHelper()
+                    }
+                    .disabled(controller.helperRunning)
+                    Button("卸载 Helper") {
+                        _ = controller.uninstallHelper()
+                    }
+                    Button("检测") {
+                        controller.refreshHelperStatus()
+                    }
+                }
+                if !controller.writeStatus.isEmpty {
+                    Text(controller.writeStatus)
+                        .font(.caption.monospaced())
+                        .textSelection(.enabled)
+                }
+            }
+
             Section("关于") {
-                LabeledContent("版本", value: "1.0.1")
+                LabeledContent("版本", value: "1.1.0")
                 LabeledContent("平台", value: platformText)
                 LabeledContent("SMC", value: controller.smcAvailable ? "已连接" : "不可用")
                 LabeledContent("数据源", value: controller.dataSource)
-                Text("Apple Silicon 上写入风扇常被系统限制；读数应通过 SMC 可用。若仍无数据，请查看下方诊断。")
+                Text("读数走用户态 AppleSMC；写转速走 root Helper（安装后生效）。")
                     .font(.callout)
                     .foregroundStyle(.secondary)
             }

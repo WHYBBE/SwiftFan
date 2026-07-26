@@ -1,6 +1,5 @@
 #include "smc_bridge.h"
 #include <string.h>
-#include <stdio.h>
 
 uint32_t SMCBridgeFourCC(const char *name) {
     uint32_t result = 0;
@@ -132,11 +131,14 @@ int SMCBridgeWrite(
     io_connect_t conn,
     const char *key,
     const uint8_t *bytes,
-    uint32_t len
+    uint32_t len,
+    kern_return_t *outIOReturn,
+    uint8_t *outSMCResult
 ) {
     uint32_t size = 0;
     uint32_t type = 0;
     if (SMCBridgeGetKeyInfo(conn, key, &size, &type) != 0) {
+        if (outIOReturn) *outIOReturn = KERN_FAILURE;
         return -1;
     }
     if (len > size) len = size;
@@ -154,7 +156,17 @@ int SMCBridgeWrite(
     }
 
     kern_return_t kr = SMCBridgeCall(conn, &input, &output);
-    return (kr == KERN_SUCCESS) ? 0 : -2;
+    if (outIOReturn) *outIOReturn = kr;
+    if (outSMCResult) *outSMCResult = output.result;
+
+    if (kr != KERN_SUCCESS) {
+        return -2;
+    }
+    /* SMC result 0 = success; 非 0 表示 SMC 拒绝 */
+    if (output.result != 0) {
+        return -3;
+    }
+    return 0;
 }
 
 size_t SMCBridgeStructSize(void) {

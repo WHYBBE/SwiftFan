@@ -16,6 +16,8 @@ final class FanController: ObservableObject {
     @Published private(set) var appliedPercent: Double = 0
     @Published private(set) var dataSource: String = "—"
     @Published private(set) var diagnosticsText: String = ""
+    @Published private(set) var helperRunning = false
+    @Published private(set) var writeStatus: String = ""
 
     @Published var mode: ControlMode = .auto {
         didSet { persistSettings(); applyControl() }
@@ -74,6 +76,7 @@ final class FanController: ObservableObject {
         loadSettings()
         platform = smc.platform
         smcAvailable = smc.open()
+        helperRunning = HelperClient.isRunning
         diagnosticsText = smc.diagnostics()
         refresh()
         restartTimer()
@@ -81,6 +84,7 @@ final class FanController: ObservableObject {
 
     func refresh() {
         smcAvailable = smc.open()
+        helperRunning = HelperClient.isRunning
         diagnosticsText = smc.diagnostics()
 
         var nextFans: [FanInfo] = []
@@ -205,7 +209,10 @@ final class FanController: ObservableObject {
         guard !fans.isEmpty else { return }
         guard mode != .system else { return }
 
-        if writeDenied {
+        helperRunning = HelperClient.isRunning
+
+        // 无 helper 且曾被拒绝时，避免每 2 秒刷失败
+        if writeDenied && !helperRunning {
             return
         }
 
@@ -217,18 +224,55 @@ final class FanController: ObservableObject {
             if smc.setFanTargetRPM(fan.id, rpm: rpm) {
                 anySuccess = true
             }
+            writeStatus = smc.lastWriteStatus
         }
 
         if anyAttempt && !anySuccess {
             writeDenied = true
-            lastError = "风扇写入被拒绝（Apple Silicon 常见限制）。读数仍可用；控制需第三方驱动或仅 Intel 有效。"
+            if helperRunning {
+                lastError = "Helper 写入失败：\(smc.lastWriteStatus)"
+            } else {
+                lastError = "风扇写入需要 root Helper（与 iStat 相同）。请到「设置」安装 Helper。"
+            }
+        } else if anySuccess {
+            writeDenied = false
+            lastError = nil
         }
 
-        // 写后重读
         let refreshed = smc.readFans()
         if !refreshed.isEmpty {
             fans = refreshed
         }
+    }
+
+    func installHelper() -> String {
+        guard let url = HelperClient.resolveHelperBinary() else {
+            let msg = "未找到 SwiftFanHelper，请先执行：swift build -c release"
+            lastError = msg
+            return msg
+        }
+        let result = HelperClient.installHelper(from: url)
+        helperRunning = HelperClient.isRunning
+        writeDenied = false
+        lastError = result.0 ? nil : result.1
+        writeStatus = result.1
+        if result.0 {
+            refresh()
+            applyControl()
+        }
+        return result.1
+    }
+
+    func uninstallHelper() -> String {
+        let result = HelperClient.uninstallHelper()
+        helperRunning = false
+        writeDenied = false
+        writeStatus = result.1
+        return result.1
+    }
+
+    func refreshHelperStatus() {
+        helperRunning = HelperClient.isRunning
     }
 
     // MARK: - Timer

@@ -90,33 +90,74 @@ final class SMCService {
         return fans
     }
 
+    /// 最近一次写入诊断
+    private(set) var lastWriteStatus: String = ""
+
+    var canWriteViaHelper: Bool { HelperClient.isRunning }
+
     func setFanForced(_ index: Int, forced: Bool) -> Bool {
-        writeBytes(fanKey(index, "Md"), bytes: [forced ? 1 : 0])
+        if !forced {
+            return releaseFanControl(index)
+        }
+        // 强制模式通常与 SET 目标转速一起完成；单独 force 直接写 Md
+        if HelperClient.isRunning {
+            // helper 无独立 FORCE 命令时，用当前目标转速触发 SET
+            let rpm = readNumeric(fanKey(index, "Tg")) ?? readNumeric(fanKey(index, "Ac")) ?? 2000
+            return setFanTargetRPM(index, rpm: rpm)
+        }
+        let ok = writeBytes(fanKey(index, "Md"), bytes: [1])
+        lastWriteStatus = ok ? "direct Md=1" : "direct Md failed: \(lastWriteStatus)"
+        return ok
     }
 
     func setFanTargetRPM(_ index: Int, rpm: Double) -> Bool {
-        _ = setFanForced(index, forced: true)
+        // 1) root helper（与 iStat Menus daemon 同思路）
+        if HelperClient.isRunning {
+            let ok = HelperClient.setFan(index: index, rpm: rpm)
+            lastWriteStatus = ok ? "helper SET \(index)=\(Int(rpm))" : "helper SET failed"
+            if ok { return true }
+        }
+
+        // 2) 直接写（通常需 root；普通用户会得到 kIOReturnNotPrivileged）
+        _ = writeBytes(fanKey(index, "Md"), bytes: [1])
         let key = fanKey(index, "Tg")
-        guard let type = keyType(key) else {
-            return writeFPE2(key, value: Float(rpm)) || writeFloat(key, value: Float(rpm))
+        let ok: Bool
+        if let type = keyType(key) {
+            let t = type.trimmingCharacters(in: .whitespaces)
+            if t.hasPrefix("flt") {
+                ok = writeFloat(key, value: Float(rpm))
+            } else if t == "fpe2" {
+                ok = writeFPE2(key, value: Float(rpm))
+            } else {
+                ok = writeFloat(key, value: Float(rpm)) || writeFPE2(key, value: Float(rpm))
+            }
+        } else {
+            ok = writeFloat(key, value: Float(rpm)) || writeFPE2(key, value: Float(rpm))
         }
-        let t = type.trimmingCharacters(in: .whitespaces)
-        if t.hasPrefix("flt") {
-            return writeFloat(key, value: Float(rpm))
+        if !ok && !HelperClient.isRunning {
+            lastWriteStatus = "需要安装 Helper（root）：\(lastWriteStatus)"
         }
-        if t == "fpe2" {
-            return writeFPE2(key, value: Float(rpm))
-        }
-        return writeFloat(key, value: Float(rpm)) || writeFPE2(key, value: Float(rpm))
+        return ok
     }
 
     func releaseFanControl(_ index: Int) -> Bool {
-        setFanForced(index, forced: false)
+        if HelperClient.isRunning {
+            let ok = HelperClient.releaseFan(index: index)
+            lastWriteStatus = ok ? "helper RELEASE \(index)" : "helper RELEASE failed"
+            if ok { return true }
+        }
+        return writeBytes(fanKey(index, "Md"), bytes: [0])
     }
 
     func releaseAllFans() {
+        if HelperClient.isRunning {
+            if HelperClient.releaseAll() {
+                lastWriteStatus = "helper RELEASEALL"
+                return
+            }
+        }
         for index in 0..<max(fanCount(), 2) {
-            _ = releaseFanControl(index)
+            _ = writeBytes(fanKey(index, "Md"), bytes: [0])
         }
     }
 
@@ -239,10 +280,22 @@ final class SMCService {
     }
 
     private func writeBytes(_ key: String, bytes: [UInt8]) -> Bool {
-        guard isOpen || open() else { return false }
-        return bytes.withUnsafeBufferPointer { buf in
-            SMCBridgeWrite(connection, key, buf.baseAddress, UInt32(bytes.count)) == 0
+        guard isOpen || open() else {
+            lastWriteStatus = "SMC not open"
+            return false
         }
+        var ioRet: kern_return_t = 0
+        var smcRes: UInt8 = 0
+        let rc = bytes.withUnsafeBufferPointer { buf in
+            SMCBridgeWrite(connection, key, buf.baseAddress, UInt32(bytes.count), &ioRet, &smcRes)
+        }
+        if rc == 0 {
+            lastWriteStatus = "write \(key) ok"
+            return true
+        }
+        let ioHex = String(UInt32(bitPattern: Int32(ioRet)), radix: 16)
+        lastWriteStatus = "write \(key) rc=\(rc) io=0x\(ioHex) smc=\(smcRes)"
+        return false
     }
 
     private func readUInt8(_ key: String) -> UInt8? {
