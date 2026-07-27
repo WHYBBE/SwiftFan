@@ -123,6 +123,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @MainActor
     func showSettingsWindow() {
         popover?.performClose(nil)
+        // 设置窗口不抢主窗口刷新档；关闭弹层后按主窗口是否可见回落
+        if mainWindow?.isVisible == true {
+            controller.setUIActivity(.mainWindow)
+        } else {
+            controller.setUIActivity(.background)
+        }
 
         if let window = settingsWindow {
             NSApp.setActivationPolicy(.regular)
@@ -159,6 +165,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         popover.behavior = .transient
         popover.animates = true
         popover.contentSize = NSSize(width: 300, height: 360)
+        popover.delegate = self
         popover.contentViewController = NSHostingController(
             rootView: MenuBarView(
                 controller: controller,
@@ -188,9 +195,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         if popover.isShown {
             popover.performClose(sender)
+            if mainWindow?.isVisible == true {
+                controller.setUIActivity(.mainWindow)
+            } else {
+                controller.setUIActivity(.background)
+            }
         } else {
             popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
             popover.contentViewController?.view.window?.makeKey()
+            if mainWindow?.isVisible != true {
+                controller.setUIActivity(.menuBarPopover)
+            }
         }
     }
 
@@ -198,6 +213,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func showMainWindow() {
         UserDefaults.standard.set(true, forKey: Prefs.openMainWindowOnLaunch)
+        popover?.performClose(nil)
+        controller.setUIActivity(.mainWindow)
 
         if let window = mainWindow {
             NSApp.setActivationPolicy(.regular)
@@ -226,6 +243,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSApp.setActivationPolicy(.regular)
         NSApp.activate(ignoringOtherApps: true)
         window.makeKeyAndOrderFront(nil)
+        controller.setUIActivity(.mainWindow)
     }
 
     @MainActor
@@ -275,8 +293,10 @@ extension AppDelegate: NSWindowDelegate {
         guard let window = notification.object as? NSWindow else { return }
 
         if window === settingsWindow {
-            // 设置关掉后：若主窗口也不在，回到纯菜单栏
-            if mainWindow?.isVisible != true {
+            if mainWindow?.isVisible == true {
+                controller.setUIActivity(.mainWindow)
+            } else {
+                controller.setUIActivity(.background)
                 NSApp.setActivationPolicy(.accessory)
             }
             return
@@ -284,7 +304,10 @@ extension AppDelegate: NSWindowDelegate {
 
         if window === mainWindow {
             UserDefaults.standard.set(false, forKey: Prefs.openMainWindowOnLaunch)
-            if settingsWindow?.isVisible != true {
+            if settingsWindow?.isVisible == true {
+                controller.setUIActivity(.background)
+            } else {
+                controller.setUIActivity(.background)
                 NSApp.setActivationPolicy(.accessory)
             }
         }
@@ -294,6 +317,23 @@ extension AppDelegate: NSWindowDelegate {
         guard let window = notification.object as? NSWindow else { return }
         if window === mainWindow {
             UserDefaults.standard.set(true, forKey: Prefs.openMainWindowOnLaunch)
+            controller.setUIActivity(.mainWindow)
+        }
+    }
+}
+
+extension AppDelegate: NSPopoverDelegate {
+    func popoverDidClose(_ notification: Notification) {
+        if mainWindow?.isVisible == true {
+            controller.setUIActivity(.mainWindow)
+        } else {
+            controller.setUIActivity(.background)
+        }
+    }
+
+    func popoverWillShow(_ notification: Notification) {
+        if mainWindow?.isVisible != true {
+            controller.setUIActivity(.menuBarPopover)
         }
     }
 }

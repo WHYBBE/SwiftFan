@@ -51,10 +51,52 @@ final class FanController: ObservableObject {
         }
     }
 
-    @Published var pollInterval: TimeInterval = 2.0 {
+    /// 菜单栏未展开时的后台刷新（默认 8s，1–15s）
+    @Published var backgroundPollInterval: TimeInterval = 8.0 {
         didSet {
             guard !isLoadingSettings else { return }
+            let clamped = Self.clamp(backgroundPollInterval, in: 1...15)
+            if clamped != backgroundPollInterval {
+                backgroundPollInterval = clamped
+                return
+            }
             persistSettings()
+            restartTimer()
+        }
+    }
+
+    /// 菜单栏弹出面板打开时（默认 2s，1–10s）
+    @Published var menuBarPollInterval: TimeInterval = 2.0 {
+        didSet {
+            guard !isLoadingSettings else { return }
+            let clamped = Self.clamp(menuBarPollInterval, in: 1...10)
+            if clamped != menuBarPollInterval {
+                menuBarPollInterval = clamped
+                return
+            }
+            persistSettings()
+            restartTimer()
+        }
+    }
+
+    /// 主窗口打开时（默认 1s，1–5s）
+    @Published var mainWindowPollInterval: TimeInterval = 1.0 {
+        didSet {
+            guard !isLoadingSettings else { return }
+            let clamped = Self.clamp(mainWindowPollInterval, in: 1...5)
+            if clamped != mainWindowPollInterval {
+                mainWindowPollInterval = clamped
+                return
+            }
+            persistSettings()
+            restartTimer()
+        }
+    }
+
+    /// 当前 UI 场景，决定使用哪一档刷新间隔
+    @Published private(set) var uiActivity: UIActivity = .background {
+        didSet {
+            guard oldValue != uiActivity else { return }
             restartTimer()
         }
     }
@@ -64,6 +106,12 @@ final class FanController: ObservableObject {
             guard !isLoadingSettings else { return }
             persistSettings()
         }
+    }
+
+    enum UIActivity: String {
+        case background      // 仅菜单栏图标
+        case menuBarPopover  // 菜单栏面板打开
+        case mainWindow      // 主窗口打开
     }
 
     @Published var menuBarDisplayMode: MenuBarDisplayMode = .iconTemp {
@@ -97,10 +145,36 @@ final class FanController: ObservableObject {
         static let manual = "manualPercent"
         static let curveID = "selectedCurveID"
         static let curves = "fanCurves"
-        static let interval = "pollInterval"
+        static let intervalBackground = "pollIntervalBackground"
+        static let intervalMenuBar = "pollIntervalMenuBar"
+        static let intervalMainWindow = "pollIntervalMainWindow"
         static let launch = "launchAtLogin"
         static let menuBarDisplay = "menuBarDisplayMode"
         static let menuBarColorTemp = "menuBarColorTemperature"
+    }
+
+    /// 当前生效的刷新间隔
+    var activePollInterval: TimeInterval {
+        switch uiActivity {
+        case .mainWindow:
+            return mainWindowPollInterval
+        case .menuBarPopover:
+            return menuBarPollInterval
+        case .background:
+            return backgroundPollInterval
+        }
+    }
+
+    func setUIActivity(_ activity: UIActivity) {
+        // 主窗口优先于菜单栏弹层
+        if activity == .menuBarPopover, uiActivity == .mainWindow {
+            return
+        }
+        uiActivity = activity
+    }
+
+    private static func clamp(_ value: TimeInterval, in range: ClosedRange<TimeInterval>) -> TimeInterval {
+        min(range.upperBound, max(range.lowerBound, value))
     }
 
     /// 当前平均/主风扇转速（菜单栏显示用）
@@ -327,14 +401,44 @@ final class FanController: ObservableObject {
         helperRunning = HelperClient.isRunning
     }
 
+    /// 恢复全部用户可配置参数为默认值（含曲线预设）
+    func resetToDefaults() {
+        isLoadingSettings = true
+        mode = .auto
+        manualPercent = 40
+        curves = FanCurve.presets
+        selectedCurveID = FanCurve.presets.first?.id
+        backgroundPollInterval = 8
+        menuBarPollInterval = 2
+        mainWindowPollInterval = 1
+        launchAtLogin = false
+        menuBarDisplayMode = .iconTemp
+        menuBarColorTemperature = false
+        writeDenied = false
+        lastError = nil
+        writeStatus = ""
+        isLoadingSettings = false
+
+        persistSettings()
+        defaults.synchronize()
+        restartTimer()
+        applyControl()
+        NotificationCenter.default.post(name: .swiftFanPreferencesDidChange, object: nil)
+    }
+
     // MARK: - Timer
 
     private func restartTimer() {
         timer?.invalidate()
-        timer = Timer.scheduledTimer(withTimeInterval: pollInterval, repeats: true) { [weak self] _ in
+        let interval = activePollInterval
+        timer = Timer.scheduledTimer(withTimeInterval: interval, repeats: true) { [weak self] _ in
             Task { @MainActor in
                 self?.refresh()
             }
+        }
+        // 切到更快档位时立刻采一次，避免等满一个周期
+        if uiActivity != .background {
+            refresh()
         }
     }
 
@@ -376,7 +480,21 @@ final class FanController: ObservableObject {
             mode = m
         }
         manualPercent = defaults.object(forKey: Keys.manual) as? Double ?? 40
-        pollInterval = defaults.object(forKey: Keys.interval) as? Double ?? 2.0
+
+        // 三档刷新间隔
+        backgroundPollInterval = Self.clamp(
+            defaults.object(forKey: Keys.intervalBackground) as? Double ?? 8.0,
+            in: 1...15
+        )
+        menuBarPollInterval = Self.clamp(
+            defaults.object(forKey: Keys.intervalMenuBar) as? Double ?? 2.0,
+            in: 1...10
+        )
+        mainWindowPollInterval = Self.clamp(
+            defaults.object(forKey: Keys.intervalMainWindow) as? Double ?? 1.0,
+            in: 1...5
+        )
+
         launchAtLogin = defaults.bool(forKey: Keys.launch)
         if let raw = defaults.string(forKey: Keys.menuBarDisplay),
            let display = MenuBarDisplayMode(rawValue: raw) {
@@ -389,7 +507,9 @@ final class FanController: ObservableObject {
         guard !isLoadingSettings else { return }
         defaults.set(mode.rawValue, forKey: Keys.mode)
         defaults.set(manualPercent, forKey: Keys.manual)
-        defaults.set(pollInterval, forKey: Keys.interval)
+        defaults.set(backgroundPollInterval, forKey: Keys.intervalBackground)
+        defaults.set(menuBarPollInterval, forKey: Keys.intervalMenuBar)
+        defaults.set(mainWindowPollInterval, forKey: Keys.intervalMainWindow)
         defaults.set(launchAtLogin, forKey: Keys.launch)
         defaults.set(selectedCurveID?.uuidString, forKey: Keys.curveID)
         defaults.set(menuBarDisplayMode.rawValue, forKey: Keys.menuBarDisplay)

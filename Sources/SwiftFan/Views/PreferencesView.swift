@@ -4,6 +4,7 @@ import AppKit
 /// 系统设置窗口（⌘,）— 日常偏好
 struct PreferencesView: View {
     @ObservedObject var controller: FanController
+    @State private var confirmReset = false
 
     var body: some View {
         TabView {
@@ -16,22 +17,52 @@ struct PreferencesView: View {
             aboutTab
                 .tabItem { Label("关于", systemImage: "info.circle") }
         }
-        .frame(width: 460, height: 360)
+        .frame(width: 480, height: 420)
+        .alert("重置为默认参数？", isPresented: $confirmReset) {
+            Button("取消", role: .cancel) {}
+            Button("重置", role: .destructive) {
+                controller.resetToDefaults()
+            }
+        } message: {
+            Text("将恢复刷新间隔、菜单栏显示、控制模式与风扇曲线预设。此操作不可撤销。")
+        }
     }
 
     private var generalTab: some View {
         Form {
-            Section("采样") {
-                Stepper(
-                    value: $controller.pollInterval,
-                    in: 1...10,
-                    step: 0.5
-                ) {
-                    Text("刷新间隔：\(String(format: "%.1f", controller.pollInterval)) 秒")
+            Section {
+                VStack(alignment: .leading, spacing: 10) {
+                    pollRow(
+                        title: "菜单栏收起",
+                        subtitle: "仅状态栏图标时 · 默认 8 秒",
+                        value: $controller.backgroundPollInterval,
+                        range: 1...15,
+                        defaultValue: 8
+                    )
+                    Divider()
+                    pollRow(
+                        title: "菜单栏展开",
+                        subtitle: "弹出面板打开时 · 默认 2 秒",
+                        value: $controller.menuBarPollInterval,
+                        range: 1...10,
+                        defaultValue: 2
+                    )
+                    Divider()
+                    pollRow(
+                        title: "主窗口",
+                        subtitle: "主界面打开时 · 默认 1 秒",
+                        value: $controller.mainWindowPollInterval,
+                        range: 1...5,
+                        defaultValue: 1
+                    )
                 }
-                Text("温度与风扇读数的轮询周期。")
+                Text("当前生效：\(activityLabel) · \(String(format: "%.0f", controller.activePollInterval)) 秒")
                     .font(.caption)
                     .foregroundStyle(.secondary)
+            } header: {
+                Text("刷新间隔")
+            } footer: {
+                Text("主窗口优先于菜单栏面板；均未打开时使用「菜单栏收起」间隔，以降低后台占用。")
             }
 
             Section("风扇控制") {
@@ -42,9 +73,62 @@ struct PreferencesView: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
+
+            Section("重置") {
+                Button("重置为默认参数…", role: .destructive) {
+                    confirmReset = true
+                }
+                Text("包括刷新间隔、菜单栏显示、控制模式与全部风扇曲线。")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
         }
         .formStyle(.grouped)
         .padding()
+    }
+
+    private var activityLabel: String {
+        switch controller.uiActivity {
+        case .background: return "菜单栏收起"
+        case .menuBarPopover: return "菜单栏展开"
+        case .mainWindow: return "主窗口"
+        }
+    }
+
+    private func pollRow(
+        title: String,
+        subtitle: String,
+        value: Binding<TimeInterval>,
+        range: ClosedRange<TimeInterval>,
+        defaultValue: TimeInterval
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title)
+                    Text(subtitle)
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+                Text("\(Int(value.wrappedValue)) 秒")
+                    .font(.body.monospacedDigit())
+                    .foregroundStyle(.secondary)
+                    .frame(minWidth: 40, alignment: .trailing)
+
+                Button {
+                    value.wrappedValue = defaultValue
+                } label: {
+                    Image(systemName: "arrow.counterclockwise")
+                        .font(.caption.weight(.semibold))
+                }
+                .buttonStyle(.borderless)
+                .help("恢复默认 \(Int(defaultValue)) 秒")
+                .disabled(value.wrappedValue == defaultValue)
+                .opacity(value.wrappedValue == defaultValue ? 0.35 : 1)
+            }
+            Slider(value: value, in: range, step: 1)
+        }
     }
 
     private var menuBarTab: some View {
@@ -147,6 +231,7 @@ enum AppSettings {
 /// 主窗口「诊断」页 — 调试 / 权限 / SMC
 struct DiagnosticsView: View {
     @ObservedObject var controller: FanController
+    @State private var confirmReset = false
 
     var body: some View {
         Form {
@@ -164,6 +249,7 @@ struct DiagnosticsView: View {
                 LabeledContent("SMC", value: controller.smcAvailable ? "已连接" : "不可用")
                 LabeledContent("数据源", value: controller.dataSource)
                 LabeledContent("Helper", value: controller.helperRunning ? "运行中" : "未运行")
+                LabeledContent("刷新", value: "\(activityLabel) · \(Int(controller.activePollInterval))s")
                 if let err = controller.lastError {
                     Text(err)
                         .font(.caption)
@@ -177,6 +263,9 @@ struct DiagnosticsView: View {
                 }
                 Button("恢复系统风扇控制") {
                     controller.restoreSystemControl()
+                }
+                Button("重置为默认参数…", role: .destructive) {
+                    confirmReset = true
                 }
             }
 
@@ -216,6 +305,14 @@ struct DiagnosticsView: View {
         }
         .formStyle(.grouped)
         .padding()
+        .alert("重置为默认参数？", isPresented: $confirmReset) {
+            Button("取消", role: .cancel) {}
+            Button("重置", role: .destructive) {
+                controller.resetToDefaults()
+            }
+        } message: {
+            Text("将恢复刷新间隔、菜单栏显示、控制模式与风扇曲线预设。")
+        }
     }
 
     private var platformText: String {
@@ -223,6 +320,14 @@ struct DiagnosticsView: View {
         case .appleSilicon: return "Apple Silicon"
         case .intel: return "Intel"
         case .unknown: return "未知"
+        }
+    }
+
+    private var activityLabel: String {
+        switch controller.uiActivity {
+        case .background: return "菜单栏收起"
+        case .menuBarPopover: return "菜单栏展开"
+        case .mainWindow: return "主窗口"
         }
     }
 }
