@@ -1,6 +1,6 @@
 # SwiftFan
 
-基于 **Swift / SwiftUI / SPM** 的 macOS 风扇控制工具。
+基于 **Swift / SwiftUI / SPM + Xcode** 的 macOS 风扇控制工具。
 
 - 菜单栏常驻 + 主窗口双模式
 - 按温度曲线自动调节风扇转速
@@ -11,36 +11,56 @@
 
 - macOS 13+
 - Swift 5.9+
-- Xcode Command Line Tools（或完整 Xcode）
+- Xcode 15+（发布 / Archive）
+- 可选：[XcodeGen](https://github.com/yonaskolb/XcodeGen)（重新生成 `.xcodeproj`）
+
+## 双轨工程结构
+
+| 用途 | 方式 |
+|------|------|
+| **快速调试** | SPM：`swift build` / `./scripts/run.sh` |
+| **发布打包** | Xcode：`SwiftFan.xcodeproj` → Archive |
+
+源码均在 `Sources/`，两边共用。Xcode 工程由根目录 `project.yml` 生成：
+
+```bash
+./scripts/generate-xcode.sh   # 需要: brew install xcodegen
+open SwiftFan.xcodeproj
+```
 
 ## SPM 启动说明
 
-SPM 的 `executableTarget` **不会**自动生成 `.app` 包，也没有 Xcode App 模板的 `Info.plist` / 生命周期。本项目因此：
+SPM 的 `executableTarget` **不会**自动生成 `.app` 包。本项目因此：
 
 1. 使用 `@main` + `App` + `NSApplicationDelegateAdaptor`
-2. 在 `AppDelegate` 中手动创建 **NSStatusItem（菜单栏）** 与 **NSWindow（主窗口）**
-3. 关闭主窗口后切回 `.accessory`（纯菜单栏）；打开窗口时切 `.regular`
-4. 可用 `scripts/package-app.sh` 打包成简易 `.app`
+2. 在 `AppDelegate` 中手动创建 **NSStatusItem** 与 **NSWindow**
+3. 关闭主窗口后切回 `.accessory`；打开窗口时切 `.regular`
+4. 调试可用 `scripts/package-app.sh` 打简易包；正式发布用 Xcode Archive
 
 ## 构建与运行
 
+### SPM（日常调试）
+
 ```bash
-# 编译并运行（读温度/风扇）
 ./scripts/run.sh
-
-# 安装 root Helper（写风扇，与 iStat Menus 同思路，需管理员密码）
-./scripts/install-helper.sh
-
-# 打包 .app（含 SwiftFanHelper）
-./scripts/package-app.sh
-open dist/SwiftFan.app
+./scripts/install-helper.sh      # 写风扇需 root Helper
+./scripts/package-app.sh         # 简易 .app → dist/
 ```
-
-或：
 
 ```bash
 swift build -c release
 .build/release/SwiftFan
+```
+
+### Xcode（发布）
+
+```bash
+./scripts/generate-xcode.sh      # 首次或 project.yml 变更后
+open SwiftFan.xcodeproj
+# Scheme: SwiftFan → Product → Archive
+
+# 或命令行 Archive 到 dist/
+./scripts/archive-xcode.sh
 ```
 
 ### 为什么写入需要 Helper？

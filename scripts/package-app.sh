@@ -36,7 +36,7 @@ cat > "$CONTENTS/Info.plist" <<'PLIST'
 <plist version="1.0">
 <dict>
 	<key>CFBundleIdentifier</key>
-	<string>com.swiftfan.app</string>
+	<string>me.whynbnb.SwiftFan</string>
 	<key>CFBundleName</key>
 	<string>SwiftFan</string>
 	<key>CFBundleDisplayName</key>

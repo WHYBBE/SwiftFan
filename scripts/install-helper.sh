@@ -10,9 +10,9 @@ swift build -c release --product SwiftFanHelper
 swift build -c release --product SwiftFan
 
 HELPER="$ROOT/.build/release/SwiftFanHelper"
-LABEL="com.swiftfan.helper"
-INSTALL="/Library/PrivilegedHelperTools/com.swiftfan.helper"
-PLIST="/Library/LaunchDaemons/com.swiftfan.helper.plist"
+LABEL="me.whynbnb.SwiftFan.helper"
+INSTALL="/Library/PrivilegedHelperTools/me.whynbnb.SwiftFan.helper"
+PLIST="/Library/LaunchDaemons/me.whynbnb.SwiftFan.helper.plist"
 SOCK="/var/run/swiftfan.sock"
 
 if [[ ! -x "$HELPER" ]]; then
@@ -38,9 +38,9 @@ cat > "$TMP_PLIST" <<EOF
 	<key>KeepAlive</key>
 	<true/>
 	<key>StandardErrorPath</key>
-	<string>/var/log/swiftfan.helper.err.log</string>
+	<string>/var/log/me.whynbnb.SwiftFan.helper.err.log</string>
 	<key>StandardOutPath</key>
-	<string>/var/log/swiftfan.helper.out.log</string>
+	<string>/var/log/me.whynbnb.SwiftFan.helper.out.log</string>
 </dict>
 </plist>
 EOF
@@ -73,5 +73,5 @@ for i in $(seq 1 20); do
   sleep 0.15
 done
 
-echo "Installed but socket not ready. Check: sudo tail -f /var/log/swiftfan.helper.err.log" >&2
+echo "Installed but socket not ready. Check: sudo tail -f /var/log/me.whynbnb.SwiftFan.helper.err.log" >&2
 exit 1

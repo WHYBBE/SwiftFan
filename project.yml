@@ -1,0 +1,172 @@
+name: SwiftFan
+options:
+  bundleIdPrefix: me.whynbnb
+  deploymentTarget:
+    macOS: "13.0"
+  createIntermediateGroups: true
+  groupSortPosition: top
+  developmentLanguage: en
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    MACOSX_DEPLOYMENT_TARGET: "13.0"
+    CLANG_ENABLE_MODULES: YES
+    ENABLE_HARDENED_RUNTIME: YES
+    CODE_SIGN_STYLE: Automatic
+    # SMC / 风扇控制不能开沙盒
+    ENABLE_APP_SANDBOX: NO
+    SWIFT_STRICT_CONCURRENCY: minimal
+packages: {}
+targets:
+  CSMC:
+    type: library.static
+    platform: macOS
+    sources:
+      - path: Sources/CSMC
+        excludes:
+          - include/**
+      - path: Sources/CSMC/include
+        buildPhase: headers
+        headerVisibility: public
+    settings:
+      base:
+        PRODUCT_NAME: CSMC
+        PRODUCT_MODULE_NAME: CSMC
+        DEFINES_MODULE: YES
+        CLANG_ENABLE_MODULES: YES
+        HEADER_SEARCH_PATHS:
+          - "$(SRCROOT)/Sources/CSMC/include"
+        PUBLIC_HEADERS_FOLDER_PATH: include
+        SKIP_INSTALL: YES
+        MACH_O_TYPE: staticlib
+        MODULEMAP_FILE: "$(SRCROOT)/Sources/CSMC/include/module.modulemap"
+    scheme:
+      testTargets: []
+
+  SwiftFan:
+    type: application
+    platform: macOS
+    sources:
+      - path: Sources/SwiftFan
+        excludes:
+          - Resources/Info.plist
+    dependencies:
+      - target: CSMC
+      - target: SwiftFanHelper
+      - sdk: IOKit.framework
+      - sdk: AppKit.framework
+      - sdk: SwiftUI.framework
+    settings:
+      base:
+        PRODUCT_NAME: SwiftFan
+        PRODUCT_BUNDLE_IDENTIFIER: me.whynbnb.SwiftFan
+        PRODUCT_MODULE_NAME: SwiftFan
+        INFOPLIST_FILE: Xcode/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Xcode/SwiftFan.entitlements
+        COMBINE_HIDPI_IMAGES: YES
+        LD_RUNPATH_SEARCH_PATHS:
+          - "$(inherited)"
+          - "@executable_path/../Frameworks"
+        HEADER_SEARCH_PATHS:
+          - "$(SRCROOT)/Sources/CSMC/include"
+        SWIFT_INCLUDE_PATHS:
+          - "$(SRCROOT)/Sources/CSMC/include"
+        ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES: YES
+        # 发布用
+        MARKETING_VERSION: "1.1.0"
+        CURRENT_PROJECT_VERSION: "2"
+        GENERATE_INFOPLIST_FILE: NO
+    preBuildScripts: []
+    postBuildScripts:
+      - name: Copy SwiftFanHelper into app bundle
+        script: |
+          set -e
+          HELPER_SRC="${BUILT_PRODUCTS_DIR}/SwiftFanHelper"
+          HELPER_DST="${BUILT_PRODUCTS_DIR}/${PRODUCT_NAME}.app/Contents/MacOS/SwiftFanHelper"
+          if [ -x "${HELPER_SRC}" ]; then
+            cp -f "${HELPER_SRC}" "${HELPER_DST}"
+            chmod +x "${HELPER_DST}"
+            echo "Copied SwiftFanHelper into app bundle"
+          else
+            echo "warning: SwiftFanHelper missing at ${HELPER_SRC}" >&2
+          fi
+        basedOnDependencyAnalysis: false
+    scheme:
+      testTargets: []
+      gatherCoverageData: false
+      archive:
+        config: Release
+      run:
+        config: Debug
+
+  SwiftFanHelper:
+    type: tool
+    platform: macOS
+    sources:
+      - path: Sources/SwiftFanHelper
+    dependencies:
+      - target: CSMC
+      - sdk: IOKit.framework
+    settings:
+      base:
+        PRODUCT_NAME: SwiftFanHelper
+        PRODUCT_BUNDLE_IDENTIFIER: me.whynbnb.SwiftFan.helper
+        PRODUCT_MODULE_NAME: SwiftFanHelper
+        SKIP_INSTALL: NO
+        HEADER_SEARCH_PATHS:
+          - "$(SRCROOT)/Sources/CSMC/include"
+        SWIFT_INCLUDE_PATHS:
+          - "$(SRCROOT)/Sources/CSMC/include"
+        CREATE_INFOPLIST_SECTION_IN_BINARY: YES
+        MARKETING_VERSION: "1.1.0"
+        CURRENT_PROJECT_VERSION: "2"
+    scheme:
+      testTargets: []
+
+  SMCProbe:
+    type: tool
+    platform: macOS
+    sources:
+      - path: Sources/SMCProbe
+    dependencies:
+      - target: CSMC
+      - sdk: IOKit.framework
+    settings:
+      base:
+        PRODUCT_NAME: SMCProbe
+        PRODUCT_BUNDLE_IDENTIFIER: me.whynbnb.SwiftFan.smcprobe
+        PRODUCT_MODULE_NAME: SMCProbe
+        SKIP_INSTALL: YES
+        HEADER_SEARCH_PATHS:
+          - "$(SRCROOT)/Sources/CSMC/include"
+        SWIFT_INCLUDE_PATHS:
+          - "$(SRCROOT)/Sources/CSMC/include"
+        CREATE_INFOPLIST_SECTION_IN_BINARY: YES
+    scheme:
+      testTargets: []
+
+schemes:
+  SwiftFan:
+    build:
+      targets:
+        CSMC: all
+        SwiftFanHelper: all
+        SwiftFan: all
+    run:
+      config: Debug
+    archive:
+      config: Release
+  SwiftFanHelper:
+    build:
+      targets:
+        CSMC: all
+        SwiftFanHelper: all
+    run:
+      config: Debug
+  SMCProbe:
+    build:
+      targets:
+        CSMC: all
+        SMCProbe: all
+    run:
+      config: Debug

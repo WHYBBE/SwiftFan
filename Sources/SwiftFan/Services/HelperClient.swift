@@ -4,9 +4,9 @@ import AppKit
 /// 与 root 守护进程 SwiftFanHelper 通信（Unix socket）。
 enum HelperClient {
     static let socketPath = "/var/run/swiftfan.sock"
-    static let helperLabel = "com.swiftfan.helper"
-    static let helperInstallPath = "/Library/PrivilegedHelperTools/com.swiftfan.helper"
-    static let plistPath = "/Library/LaunchDaemons/com.swiftfan.helper.plist"
+    static let helperLabel = "me.whynbnb.SwiftFan.helper"
+    static let helperInstallPath = "/Library/PrivilegedHelperTools/me.whynbnb.SwiftFan.helper"
+    static let plistPath = "/Library/LaunchDaemons/me.whynbnb.SwiftFan.helper.plist"
 
     static var isInstalled: Bool {
         FileManager.default.fileExists(atPath: helperInstallPath)
@@ -89,14 +89,14 @@ enum HelperClient {
             <key>KeepAlive</key>
             <true/>
             <key>StandardErrorPath</key>
-            <string>/var/log/swiftfan.helper.err.log</string>
+            <string>/var/log/me.whynbnb.SwiftFan.helper.err.log</string>
             <key>StandardOutPath</key>
-            <string>/var/log/swiftfan.helper.out.log</string>
+            <string>/var/log/me.whynbnb.SwiftFan.helper.out.log</string>
         </dict>
         </plist>
         """
 
-        let tmpPlist = FileManager.default.temporaryDirectory.appendingPathComponent("com.swiftfan.helper.plist")
+        let tmpPlist = FileManager.default.temporaryDirectory.appendingPathComponent("me.whynbnb.SwiftFan.helper.plist")
         do {
             try plist.write(to: tmpPlist, atomically: true, encoding: .utf8)
         } catch {
@@ -148,7 +148,7 @@ enum HelperClient {
             if isRunning { return (true, "Helper 已安装并运行") }
             Thread.sleep(forTimeInterval: 0.15)
         }
-        return (isInstalled, isRunning ? "Helper 已运行" : "已安装但尚未响应，请稍后重试或查看 /var/log/swiftfan.helper.err.log")
+        return (isInstalled, isRunning ? "Helper 已运行" : "已安装但尚未响应，请稍后重试或查看 /var/log/me.whynbnb.SwiftFan.helper.err.log")
     }
 
     static func uninstallHelper() -> (Bool, String) {

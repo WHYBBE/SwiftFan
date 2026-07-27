@@ -1,0 +1,896 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0600AF2BB806A405DF9A1041 /* FanCurve.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4636C3FAAE31E8A8046954C5 /* FanCurve.swift */; };
+		100F5E22B77E841617BB8FF0 /* StatusItemRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66A9378D89A349055DBE0645 /* StatusItemRenderer.swift */; };
+		111ED9F0CD86737EA5AF3B1B /* IOKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = FF40DC2BEF6652A367019083 /* IOKit.framework */; };
+		2B15D5842A72F108F9D10328 /* libCSMC.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 3B9E8083AC1C89816C1944F9 /* libCSMC.a */; };
+		31550805650AA23F4B84E968 /* libCSMC.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 3B9E8083AC1C89816C1944F9 /* libCSMC.a */; };
+		3BF8D8D7CAE489ACA6AF1CCE /* SMCService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9B2FFE0B6801850C3B1E7D2 /* SMCService.swift */; };
+		41B5C19F38E2B851A8C259C7 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9239A961D964C4B99A2C059F /* AppDelegate.swift */; };
+		6F242A30FC6DB167ED383EC1 /* IOKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = FF40DC2BEF6652A367019083 /* IOKit.framework */; };
+		86789AF63E32A504A101D7FC /* module.modulemap in CopyFiles */ = {isa = PBXBuildFile; fileRef = 282E23892DDC1AECE82F1AE7 /* module.modulemap */; };
+		961B249B5059DDEAC33A0DC6 /* AppKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 568F64A67D17CD91A683CCBD /* AppKit.framework */; };
+		990D91D1F4C672AFF58B8921 /* FanController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A7893243D7B10595B1AA123 /* FanController.swift */; };
+		9A338233B2D421E3A08FB104 /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = D392962365A2EF144C13115C /* main.swift */; };
+		A9B74085F85B7D1B2C982ECB /* MenuBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF7C36AE2350F1DDAB220A5A /* MenuBarView.swift */; };
+		AA1007D7A07651FBAB8F8E0D /* HelperClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3F3EFEC50DA6F3125937144 /* HelperClient.swift */; };
+		AA41BE62202CEAFBBC7361BF /* smc_bridge.c in Sources */ = {isa = PBXBuildFile; fileRef = B35DC5CC3B4466638F9080F2 /* smc_bridge.c */; };
+		BAAD3E54718906887B66E54A /* FanInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB38739CB8ECB59E9F6D754F /* FanInfo.swift */; };
+		D8378ADE6E2FECD13CAB0CA9 /* IOKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = FF40DC2BEF6652A367019083 /* IOKit.framework */; };
+		D8EDD74CDFF6953000701634 /* smc_bridge.h in CopyFiles */ = {isa = PBXBuildFile; fileRef = 2C6649A9D0F7E8BF416F5BD8 /* smc_bridge.h */; };
+		DBD18B5FBB086D044C5342FB /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BEC5B855BC75D140528400A /* ContentView.swift */; };
+		E4EBD7E1563246E61D55D8B3 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3E34B8318B7C682058035476 /* SwiftUI.framework */; };
+		E6848D9246364D5C1E29550F /* CurveEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52DF4D95D88A64E3E3369752 /* CurveEditorView.swift */; };
+		EBC2904C5A565B176CA4D645 /* libCSMC.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 3B9E8083AC1C89816C1944F9 /* libCSMC.a */; };
+		F5C71B1BA93BFBA1D041D2F4 /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DCFE1DEAF0CA815EF0AC3B5 /* main.swift */; };
+		FAEFE56BBD81FA635677BFD9 /* SwiftFanHelper in Resources */ = {isa = PBXBuildFile; fileRef = A73A2DECB8C71632C7C33C1C /* SwiftFanHelper */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		FCBC3D5729A4541490DEBDB4 /* SwiftFanApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9653EBD053FE78447D7F0EE5 /* SwiftFanApp.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		85D1DBA3CA9CFA88CB863F3B /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 2D86286C6FB8495C0EFC1F32 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 2DA1121DAE712F6730FADD60;
+			remoteInfo = CSMC;
+		};
+		8EFA54E140A6721D014880B5 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 2D86286C6FB8495C0EFC1F32 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 2DA1121DAE712F6730FADD60;
+			remoteInfo = CSMC;
+		};
+		C0C159E34ACF7E2481F7ADDA /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 2D86286C6FB8495C0EFC1F32 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 2DA1121DAE712F6730FADD60;
+			remoteInfo = CSMC;
+		};
+		F4088C9B3F8779FDAF28051A /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 2D86286C6FB8495C0EFC1F32 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 07A59A3C590341581E351AC4;
+			remoteInfo = SwiftFanHelper;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		AA9132881AA4D11614FFED21 /* CopyFiles */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "include/$(PRODUCT_NAME)";
+			dstSubfolderSpec = 16;
+			files = (
+				86789AF63E32A504A101D7FC /* module.modulemap in CopyFiles */,
+				D8EDD74CDFF6953000701634 /* smc_bridge.h in CopyFiles */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		0BEC5B855BC75D140528400A /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		282E23892DDC1AECE82F1AE7 /* module.modulemap */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.module-map"; path = module.modulemap; sourceTree = "<group>"; };
+		2A7893243D7B10595B1AA123 /* FanController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FanController.swift; sourceTree = "<group>"; };
+		2C6649A9D0F7E8BF416F5BD8 /* smc_bridge.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = smc_bridge.h; sourceTree = "<group>"; };
+		2DCFE1DEAF0CA815EF0AC3B5 /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
+		31E7D3569CE1B9B71D134800 /* SMCProbe */ = {isa = PBXFileReference; includeInIndex = 0; path = SMCProbe; sourceTree = BUILT_PRODUCTS_DIR; };
+		3B9E8083AC1C89816C1944F9 /* libCSMC.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = libCSMC.a; sourceTree = BUILT_PRODUCTS_DIR; };
+		3E34B8318B7C682058035476 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
+		4636C3FAAE31E8A8046954C5 /* FanCurve.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FanCurve.swift; sourceTree = "<group>"; };
+		52DF4D95D88A64E3E3369752 /* CurveEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CurveEditorView.swift; sourceTree = "<group>"; };
+		568F64A67D17CD91A683CCBD /* AppKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AppKit.framework; path = System/Library/Frameworks/AppKit.framework; sourceTree = SDKROOT; };
+		66A9378D89A349055DBE0645 /* StatusItemRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusItemRenderer.swift; sourceTree = "<group>"; };
+		77ECD59F168F1E5C60A49591 /* SwiftFan.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SwiftFan.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		9239A961D964C4B99A2C059F /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		9653EBD053FE78447D7F0EE5 /* SwiftFanApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwiftFanApp.swift; sourceTree = "<group>"; };
+		A73A2DECB8C71632C7C33C1C /* SwiftFanHelper */ = {isa = PBXFileReference; includeInIndex = 0; path = SwiftFanHelper; sourceTree = BUILT_PRODUCTS_DIR; };
+		A9B2FFE0B6801850C3B1E7D2 /* SMCService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SMCService.swift; sourceTree = "<group>"; };
+		AF7C36AE2350F1DDAB220A5A /* MenuBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarView.swift; sourceTree = "<group>"; };
+		B35DC5CC3B4466638F9080F2 /* smc_bridge.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = smc_bridge.c; sourceTree = "<group>"; };
+		D392962365A2EF144C13115C /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
+		E3F3EFEC50DA6F3125937144 /* HelperClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HelperClient.swift; sourceTree = "<group>"; };
+		FB38739CB8ECB59E9F6D754F /* FanInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FanInfo.swift; sourceTree = "<group>"; };
+		FF40DC2BEF6652A367019083 /* IOKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = IOKit.framework; path = System/Library/Frameworks/IOKit.framework; sourceTree = SDKROOT; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		3EDADC8387DE18FBFE0C0807 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				EBC2904C5A565B176CA4D645 /* libCSMC.a in Frameworks */,
+				111ED9F0CD86737EA5AF3B1B /* IOKit.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		68940A15614A70E632FDD092 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				31550805650AA23F4B84E968 /* libCSMC.a in Frameworks */,
+				6F242A30FC6DB167ED383EC1 /* IOKit.framework in Frameworks */,
+				961B249B5059DDEAC33A0DC6 /* AppKit.framework in Frameworks */,
+				E4EBD7E1563246E61D55D8B3 /* SwiftUI.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		9EBB240357F3F9BF7FB7EBDA /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2B15D5842A72F108F9D10328 /* libCSMC.a in Frameworks */,
+				D8378ADE6E2FECD13CAB0CA9 /* IOKit.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		60A1E93E4FB63EBF484F0C59 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				4636C3FAAE31E8A8046954C5 /* FanCurve.swift */,
+				FB38739CB8ECB59E9F6D754F /* FanInfo.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		712B1C6841C6BC3F2C6F973C /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				8C10ED2152CB4C4F5450E6D3 /* CSMC */,
+				AA9245507D36A3789A3F670B /* SMCProbe */,
+				FDB30378D0478190DA8F3C7A /* SwiftFan */,
+				AADC6ABE196E7CC9BEA31778 /* SwiftFanHelper */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		715A104D97FE6F1B6AD64670 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				3B9E8083AC1C89816C1944F9 /* libCSMC.a */,
+				31E7D3569CE1B9B71D134800 /* SMCProbe */,
+				77ECD59F168F1E5C60A49591 /* SwiftFan.app */,
+				A73A2DECB8C71632C7C33C1C /* SwiftFanHelper */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		8C10ED2152CB4C4F5450E6D3 /* CSMC */ = {
+			isa = PBXGroup;
+			children = (
+				D0081FF5CEE45EDE1B655762 /* include */,
+				B35DC5CC3B4466638F9080F2 /* smc_bridge.c */,
+			);
+			path = CSMC;
+			sourceTree = "<group>";
+		};
+		AA9245507D36A3789A3F670B /* SMCProbe */ = {
+			isa = PBXGroup;
+			children = (
+				D392962365A2EF144C13115C /* main.swift */,
+			);
+			path = SMCProbe;
+			sourceTree = "<group>";
+		};
+		AADC6ABE196E7CC9BEA31778 /* SwiftFanHelper */ = {
+			isa = PBXGroup;
+			children = (
+				2DCFE1DEAF0CA815EF0AC3B5 /* main.swift */,
+			);
+			path = SwiftFanHelper;
+			sourceTree = "<group>";
+		};
+		CD7E9FC3A200E8B917E4F89D /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				568F64A67D17CD91A683CCBD /* AppKit.framework */,
+				FF40DC2BEF6652A367019083 /* IOKit.framework */,
+				3E34B8318B7C682058035476 /* SwiftUI.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		CDE44F5099B37632DCB0ACBD /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				0BEC5B855BC75D140528400A /* ContentView.swift */,
+				52DF4D95D88A64E3E3369752 /* CurveEditorView.swift */,
+				AF7C36AE2350F1DDAB220A5A /* MenuBarView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		D0081FF5CEE45EDE1B655762 /* include */ = {
+			isa = PBXGroup;
+			children = (
+				282E23892DDC1AECE82F1AE7 /* module.modulemap */,
+				2C6649A9D0F7E8BF416F5BD8 /* smc_bridge.h */,
+			);
+			path = include;
+			sourceTree = "<group>";
+		};
+		E1CAD2640D56BE0C4C682890 = {
+			isa = PBXGroup;
+			children = (
+				712B1C6841C6BC3F2C6F973C /* Sources */,
+				CD7E9FC3A200E8B917E4F89D /* Frameworks */,
+				715A104D97FE6F1B6AD64670 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		E2E944BCEEC2BC5E4BD8F1EA /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				2A7893243D7B10595B1AA123 /* FanController.swift */,
+				E3F3EFEC50DA6F3125937144 /* HelperClient.swift */,
+				A9B2FFE0B6801850C3B1E7D2 /* SMCService.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		EFF5D12EDDB8B1DE4ABC5ABA /* App */ = {
+			isa = PBXGroup;
+			children = (
+				9239A961D964C4B99A2C059F /* AppDelegate.swift */,
+				66A9378D89A349055DBE0645 /* StatusItemRenderer.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		FDB30378D0478190DA8F3C7A /* SwiftFan */ = {
+			isa = PBXGroup;
+			children = (
+				EFF5D12EDDB8B1DE4ABC5ABA /* App */,
+				60A1E93E4FB63EBF484F0C59 /* Models */,
+				E2E944BCEEC2BC5E4BD8F1EA /* Services */,
+				CDE44F5099B37632DCB0ACBD /* Views */,
+				9653EBD053FE78447D7F0EE5 /* SwiftFanApp.swift */,
+			);
+			path = SwiftFan;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		07A59A3C590341581E351AC4 /* SwiftFanHelper */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 10B773589E1A67DFADC3FFE9 /* Build configuration list for PBXNativeTarget "SwiftFanHelper" */;
+			buildPhases = (
+				27F389971F42B6D70AC2AF78 /* Sources */,
+				9EBB240357F3F9BF7FB7EBDA /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				3F2CC0C54E189F9DB5B7AF72 /* PBXTargetDependency */,
+			);
+			name = SwiftFanHelper;
+			packageProductDependencies = (
+			);
+			productName = SwiftFanHelper;
+			productReference = A73A2DECB8C71632C7C33C1C /* SwiftFanHelper */;
+			productType = "com.apple.product-type.tool";
+		};
+		2DA1121DAE712F6730FADD60 /* CSMC */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 6E058C6C2DD67208A8FCDFC0 /* Build configuration list for PBXNativeTarget "CSMC" */;
+			buildPhases = (
+				AA9132881AA4D11614FFED21 /* CopyFiles */,
+				12E238A69C508300FCFABA57 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = CSMC;
+			packageProductDependencies = (
+			);
+			productName = CSMC;
+			productReference = 3B9E8083AC1C89816C1944F9 /* libCSMC.a */;
+			productType = "com.apple.product-type.library.static";
+		};
+		2F4B36174064BA2BA0670725 /* SMCProbe */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D518F27A2720BF13E6EF655C /* Build configuration list for PBXNativeTarget "SMCProbe" */;
+			buildPhases = (
+				864D814C58387CA6A97C0EB1 /* Sources */,
+				3EDADC8387DE18FBFE0C0807 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				13E1CCDEE4D7FF0BF5187FCE /* PBXTargetDependency */,
+			);
+			name = SMCProbe;
+			packageProductDependencies = (
+			);
+			productName = SMCProbe;
+			productReference = 31E7D3569CE1B9B71D134800 /* SMCProbe */;
+			productType = "com.apple.product-type.tool";
+		};
+		58789AE6D0794C5E70E77272 /* SwiftFan */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 1ABB8A463D9E8DB9EA6BAE95 /* Build configuration list for PBXNativeTarget "SwiftFan" */;
+			buildPhases = (
+				23189F4556929EF432FC802A /* Sources */,
+				5AE234F88DD101C19E549314 /* Resources */,
+				68940A15614A70E632FDD092 /* Frameworks */,
+				39C0C6E3DC74BC419D7A8E82 /* Copy SwiftFanHelper into app bundle */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				711C8FE46BA416760C81752C /* PBXTargetDependency */,
+				13BD97B428813F9B32B3E1A7 /* PBXTargetDependency */,
+			);
+			name = SwiftFan;
+			packageProductDependencies = (
+			);
+			productName = SwiftFan;
+			productReference = 77ECD59F168F1E5C60A49591 /* SwiftFan.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		2D86286C6FB8495C0EFC1F32 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					07A59A3C590341581E351AC4 = {
+						ProvisioningStyle = Automatic;
+					};
+					2DA1121DAE712F6730FADD60 = {
+						ProvisioningStyle = Automatic;
+					};
+					2F4B36174064BA2BA0670725 = {
+						ProvisioningStyle = Automatic;
+					};
+					58789AE6D0794C5E70E77272 = {
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 3CFD24377EC4A0B3FC648578 /* Build configuration list for PBXProject "SwiftFan" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = E1CAD2640D56BE0C4C682890;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 715A104D97FE6F1B6AD64670 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				2DA1121DAE712F6730FADD60 /* CSMC */,
+				58789AE6D0794C5E70E77272 /* SwiftFan */,
+				07A59A3C590341581E351AC4 /* SwiftFanHelper */,
+				2F4B36174064BA2BA0670725 /* SMCProbe */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		5AE234F88DD101C19E549314 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FAEFE56BBD81FA635677BFD9 /* SwiftFanHelper in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		39C0C6E3DC74BC419D7A8E82 /* Copy SwiftFanHelper into app bundle */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Copy SwiftFanHelper into app bundle";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "set -e\nHELPER_SRC=\"${BUILT_PRODUCTS_DIR}/SwiftFanHelper\"\nHELPER_DST=\"${BUILT_PRODUCTS_DIR}/${PRODUCT_NAME}.app/Contents/MacOS/SwiftFanHelper\"\nif [ -x \"${HELPER_SRC}\" ]; then\n  cp -f \"${HELPER_SRC}\" \"${HELPER_DST}\"\n  chmod +x \"${HELPER_DST}\"\n  echo \"Copied SwiftFanHelper into app bundle\"\nelse\n  echo \"warning: SwiftFanHelper missing at ${HELPER_SRC}\" >&2\nfi\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		12E238A69C508300FCFABA57 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AA41BE62202CEAFBBC7361BF /* smc_bridge.c in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		23189F4556929EF432FC802A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				41B5C19F38E2B851A8C259C7 /* AppDelegate.swift in Sources */,
+				DBD18B5FBB086D044C5342FB /* ContentView.swift in Sources */,
+				E6848D9246364D5C1E29550F /* CurveEditorView.swift in Sources */,
+				990D91D1F4C672AFF58B8921 /* FanController.swift in Sources */,
+				0600AF2BB806A405DF9A1041 /* FanCurve.swift in Sources */,
+				BAAD3E54718906887B66E54A /* FanInfo.swift in Sources */,
+				AA1007D7A07651FBAB8F8E0D /* HelperClient.swift in Sources */,
+				A9B74085F85B7D1B2C982ECB /* MenuBarView.swift in Sources */,
+				3BF8D8D7CAE489ACA6AF1CCE /* SMCService.swift in Sources */,
+				100F5E22B77E841617BB8FF0 /* StatusItemRenderer.swift in Sources */,
+				FCBC3D5729A4541490DEBDB4 /* SwiftFanApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		27F389971F42B6D70AC2AF78 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F5C71B1BA93BFBA1D041D2F4 /* main.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		864D814C58387CA6A97C0EB1 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9A338233B2D421E3A08FB104 /* main.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		13BD97B428813F9B32B3E1A7 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 07A59A3C590341581E351AC4 /* SwiftFanHelper */;
+			targetProxy = F4088C9B3F8779FDAF28051A /* PBXContainerItemProxy */;
+		};
+		13E1CCDEE4D7FF0BF5187FCE /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 2DA1121DAE712F6730FADD60 /* CSMC */;
+			targetProxy = C0C159E34ACF7E2481F7ADDA /* PBXContainerItemProxy */;
+		};
+		3F2CC0C54E189F9DB5B7AF72 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 2DA1121DAE712F6730FADD60 /* CSMC */;
+			targetProxy = 8EFA54E140A6721D014880B5 /* PBXContainerItemProxy */;
+		};
+		711C8FE46BA416760C81752C /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 2DA1121DAE712F6730FADD60 /* CSMC */;
+			targetProxy = 85D1DBA3CA9CFA88CB863F3B /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		03BE46B0E459CD3E94EA8AB0 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Xcode/SwiftFan.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 2;
+				GENERATE_INFOPLIST_FILE = NO;
+				HEADER_SEARCH_PATHS = (
+					"$(SRCROOT)/Sources/CSMC/include",
+				);
+				INFOPLIST_FILE = Xcode/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 1.1.0;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ObjC",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = me.whynbnb.SwiftFan;
+				PRODUCT_MODULE_NAME = SwiftFan;
+				PRODUCT_NAME = SwiftFan;
+				SDKROOT = macosx;
+				SWIFT_INCLUDE_PATHS = (
+					"$(SRCROOT)/Sources/CSMC/include",
+				);
+			};
+			name = Release;
+		};
+		042F56ADB2DF5C41027ABA26 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				COMBINE_HIDPI_IMAGES = YES;
+				CREATE_INFOPLIST_SECTION_IN_BINARY = YES;
+				CURRENT_PROJECT_VERSION = 2;
+				HEADER_SEARCH_PATHS = (
+					"$(SRCROOT)/Sources/CSMC/include",
+				);
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 1.1.0;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ObjC",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = me.whynbnb.SwiftFan.helper;
+				PRODUCT_MODULE_NAME = SwiftFanHelper;
+				PRODUCT_NAME = SwiftFanHelper;
+				SDKROOT = macosx;
+				SKIP_INSTALL = NO;
+				SWIFT_INCLUDE_PATHS = (
+					"$(SRCROOT)/Sources/CSMC/include",
+				);
+			};
+			name = Release;
+		};
+		26858599237C76D9178D0D31 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				COMBINE_HIDPI_IMAGES = YES;
+				CREATE_INFOPLIST_SECTION_IN_BINARY = YES;
+				HEADER_SEARCH_PATHS = (
+					"$(SRCROOT)/Sources/CSMC/include",
+				);
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ObjC",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = me.whynbnb.SwiftFan.smcprobe;
+				PRODUCT_MODULE_NAME = SMCProbe;
+				PRODUCT_NAME = SMCProbe;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+				SWIFT_INCLUDE_PATHS = (
+					"$(SRCROOT)/Sources/CSMC/include",
+				);
+			};
+			name = Debug;
+		};
+		8FA431EFA5446F5A908B6D96 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				COMBINE_HIDPI_IMAGES = YES;
+				DEFINES_MODULE = YES;
+				HEADER_SEARCH_PATHS = (
+					"$(SRCROOT)/Sources/CSMC/include",
+				);
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACH_O_TYPE = staticlib;
+				MODULEMAP_FILE = "$(SRCROOT)/Sources/CSMC/include/module.modulemap";
+				PRODUCT_BUNDLE_IDENTIFIER = me.whynbnb.CSMC;
+				PRODUCT_MODULE_NAME = CSMC;
+				PRODUCT_NAME = CSMC;
+				PUBLIC_HEADERS_FOLDER_PATH = include;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+			};
+			name = Release;
+		};
+		9B0EA29A56B260F70DA2C7EE /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				COMBINE_HIDPI_IMAGES = YES;
+				CREATE_INFOPLIST_SECTION_IN_BINARY = YES;
+				CURRENT_PROJECT_VERSION = 2;
+				HEADER_SEARCH_PATHS = (
+					"$(SRCROOT)/Sources/CSMC/include",
+				);
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 1.1.0;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ObjC",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = me.whynbnb.SwiftFan.helper;
+				PRODUCT_MODULE_NAME = SwiftFanHelper;
+				PRODUCT_NAME = SwiftFanHelper;
+				SDKROOT = macosx;
+				SKIP_INSTALL = NO;
+				SWIFT_INCLUDE_PATHS = (
+					"$(SRCROOT)/Sources/CSMC/include",
+				);
+			};
+			name = Debug;
+		};
+		9B4AFDFB479AF4D373A4F463 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_APP_SANDBOX = NO;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_STRICT_CONCURRENCY = minimal;
+				SWIFT_VERSION = 5.9;
+			};
+			name = Release;
+		};
+		AC6A378CEA80247EE90716CD /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				COMBINE_HIDPI_IMAGES = YES;
+				DEFINES_MODULE = YES;
+				HEADER_SEARCH_PATHS = (
+					"$(SRCROOT)/Sources/CSMC/include",
+				);
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACH_O_TYPE = staticlib;
+				MODULEMAP_FILE = "$(SRCROOT)/Sources/CSMC/include/module.modulemap";
+				PRODUCT_BUNDLE_IDENTIFIER = me.whynbnb.CSMC;
+				PRODUCT_MODULE_NAME = CSMC;
+				PRODUCT_NAME = CSMC;
+				PUBLIC_HEADERS_FOLDER_PATH = include;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+			};
+			name = Debug;
+		};
+		C234EA78480695921071ABB1 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Xcode/SwiftFan.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 2;
+				GENERATE_INFOPLIST_FILE = NO;
+				HEADER_SEARCH_PATHS = (
+					"$(SRCROOT)/Sources/CSMC/include",
+				);
+				INFOPLIST_FILE = Xcode/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 1.1.0;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ObjC",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = me.whynbnb.SwiftFan;
+				PRODUCT_MODULE_NAME = SwiftFan;
+				PRODUCT_NAME = SwiftFan;
+				SDKROOT = macosx;
+				SWIFT_INCLUDE_PATHS = (
+					"$(SRCROOT)/Sources/CSMC/include",
+				);
+			};
+			name = Debug;
+		};
+		DE6DE8E539DDB8334036518E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				COMBINE_HIDPI_IMAGES = YES;
+				CREATE_INFOPLIST_SECTION_IN_BINARY = YES;
+				HEADER_SEARCH_PATHS = (
+					"$(SRCROOT)/Sources/CSMC/include",
+				);
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ObjC",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = me.whynbnb.SwiftFan.smcprobe;
+				PRODUCT_MODULE_NAME = SMCProbe;
+				PRODUCT_NAME = SMCProbe;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+				SWIFT_INCLUDE_PATHS = (
+					"$(SRCROOT)/Sources/CSMC/include",
+				);
+			};
+			name = Release;
+		};
+		FC830BFAD762342370C6CF59 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_APP_SANDBOX = NO;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_STRICT_CONCURRENCY = minimal;
+				SWIFT_VERSION = 5.9;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		10B773589E1A67DFADC3FFE9 /* Build configuration list for PBXNativeTarget "SwiftFanHelper" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				9B0EA29A56B260F70DA2C7EE /* Debug */,
+				042F56ADB2DF5C41027ABA26 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		1ABB8A463D9E8DB9EA6BAE95 /* Build configuration list for PBXNativeTarget "SwiftFan" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C234EA78480695921071ABB1 /* Debug */,
+				03BE46B0E459CD3E94EA8AB0 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		3CFD24377EC4A0B3FC648578 /* Build configuration list for PBXProject "SwiftFan" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FC830BFAD762342370C6CF59 /* Debug */,
+				9B4AFDFB479AF4D373A4F463 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		6E058C6C2DD67208A8FCDFC0 /* Build configuration list for PBXNativeTarget "CSMC" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AC6A378CEA80247EE90716CD /* Debug */,
+				8FA431EFA5446F5A908B6D96 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		D518F27A2720BF13E6EF655C /* Build configuration list for PBXNativeTarget "SMCProbe" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				26858599237C76D9178D0D31 /* Debug */,
+				DE6DE8E539DDB8334036518E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 2D86286C6FB8495C0EFC1F32 /* Project object */;
+}

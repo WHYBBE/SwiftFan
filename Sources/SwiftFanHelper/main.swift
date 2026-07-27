@@ -13,7 +13,7 @@ import Darwin
 ///   ERR <message>
 
 private let socketPath = "/var/run/swiftfan.sock"
-private let label = "com.swiftfan.helper"
+private let label = "me.whynbnb.SwiftFan.helper"
 
 private final class SMCWriter {
     private var connection: io_connect_t = 0
