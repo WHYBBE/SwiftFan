@@ -20,11 +20,16 @@ final class FanController: ObservableObject {
     @Published private(set) var writeStatus: String = ""
 
     @Published var mode: ControlMode = .auto {
-        didSet { persistSettings(); applyControl() }
+        didSet {
+            guard !isLoadingSettings else { return }
+            persistSettings()
+            applyControl()
+        }
     }
 
     @Published var manualPercent: Double = 40 {
         didSet {
+            guard !isLoadingSettings else { return }
             if mode == .manual {
                 persistSettings()
                 applyControl()
@@ -33,28 +38,41 @@ final class FanController: ObservableObject {
     }
 
     @Published var selectedCurveID: UUID? {
-        didSet { persistSettings() }
+        didSet {
+            guard !isLoadingSettings else { return }
+            persistSettings()
+        }
     }
 
     @Published var curves: [FanCurve] = FanCurve.presets {
-        didSet { persistSettings() }
+        didSet {
+            guard !isLoadingSettings else { return }
+            persistSettings()
+        }
     }
 
     @Published var pollInterval: TimeInterval = 2.0 {
         didSet {
+            guard !isLoadingSettings else { return }
             persistSettings()
             restartTimer()
         }
     }
 
     @Published var launchAtLogin = false {
-        didSet { persistSettings() }
+        didSet {
+            guard !isLoadingSettings else { return }
+            persistSettings()
+        }
     }
 
     private let smc = SMCService.shared
     private var timer: Timer?
     private let defaults = UserDefaults.standard
     private var writeDenied = false
+    /// 加载 UserDefaults 时禁止 didSet 回写，避免用预设覆盖已保存曲线。
+    /// 默认为 true：属性默认值赋值时的 didSet 也不会写盘，loadSettings 结束后再打开。
+    private var isLoadingSettings = true
 
     private enum Keys {
         static let mode = "controlMode"
@@ -74,6 +92,7 @@ final class FanController: ObservableObject {
 
     private init() {
         loadSettings()
+        isLoadingSettings = false
         platform = smc.platform
         smcAvailable = smc.open()
         helperRunning = HelperClient.isRunning
@@ -153,11 +172,12 @@ final class FanController: ObservableObject {
     }
 
     func updateCurve(_ curve: FanCurve) {
-        if let index = curves.firstIndex(where: { $0.id == curve.id }) {
-            var updated = curve
-            updated.normalize()
-            curves[index] = updated
-        }
+        guard let index = curves.firstIndex(where: { $0.id == curve.id }) else { return }
+        var updated = curve
+        updated.normalize()
+        // 内容未变则跳过，避免无效写盘与刷新
+        if curves[index] == updated { return }
+        curves[index] = updated
         if mode == .auto { applyControl() }
     }
 
@@ -173,6 +193,12 @@ final class FanController: ObservableObject {
         if selectedCurveID == curve.id {
             selectedCurveID = curves.first?.id
         }
+    }
+
+    /// 显式落盘（编辑结束 / 离开页面时调用）
+    func flushSettings() {
+        persistSettings()
+        defaults.synchronize()
     }
 
     func restoreSystemControl() {
@@ -302,13 +328,10 @@ final class FanController: ObservableObject {
     // MARK: - Persistence
 
     private func loadSettings() {
-        if let raw = defaults.string(forKey: Keys.mode), let m = ControlMode(rawValue: raw) {
-            mode = m
-        }
-        manualPercent = defaults.object(forKey: Keys.manual) as? Double ?? 40
-        pollInterval = defaults.object(forKey: Keys.interval) as? Double ?? 2.0
-        launchAtLogin = defaults.bool(forKey: Keys.launch)
+        isLoadingSettings = true
+        defer { isLoadingSettings = false }
 
+        // 先加载曲线，再加载其它项，避免 didSet 用预设覆盖磁盘数据
         if let data = defaults.data(forKey: Keys.curves),
            let decoded = try? JSONDecoder().decode([FanCurve].self, from: data),
            !decoded.isEmpty {
@@ -316,14 +339,23 @@ final class FanController: ObservableObject {
         }
 
         if let idString = defaults.string(forKey: Keys.curveID),
-           let id = UUID(uuidString: idString) {
+           let id = UUID(uuidString: idString),
+           curves.contains(where: { $0.id == id }) {
             selectedCurveID = id
         } else {
             selectedCurveID = curves.first?.id
         }
+
+        if let raw = defaults.string(forKey: Keys.mode), let m = ControlMode(rawValue: raw) {
+            mode = m
+        }
+        manualPercent = defaults.object(forKey: Keys.manual) as? Double ?? 40
+        pollInterval = defaults.object(forKey: Keys.interval) as? Double ?? 2.0
+        launchAtLogin = defaults.bool(forKey: Keys.launch)
     }
 
     private func persistSettings() {
+        guard !isLoadingSettings else { return }
         defaults.set(mode.rawValue, forKey: Keys.mode)
         defaults.set(manualPercent, forKey: Keys.manual)
         defaults.set(pollInterval, forKey: Keys.interval)

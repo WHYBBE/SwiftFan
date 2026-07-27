@@ -40,7 +40,7 @@ struct CurveEditorView: View {
                     .textFieldStyle(.roundedBorder)
                     .frame(maxWidth: 220)
                     .onChange(of: editingCurve.name) { _ in
-                        controller.updateCurve(editingCurve)
+                        commitEditingCurve(normalize: false)
                     }
 
                 Picker("曲线", selection: Binding(
@@ -106,7 +106,9 @@ struct CurveEditorView: View {
                 currentPercent: controller.appliedPercent,
                 highRPMThresholdPercent: highRPMThresholdPercent,
                 fanMinRPM: fanMinRPM,
-                fanMaxRPM: fanMaxRPM
+                fanMaxRPM: fanMaxRPM,
+                onPointsChanged: { commitEditingCurve(normalize: false) },
+                onEditEnded: { commitEditingCurve(normalize: true) }
             )
             .frame(minHeight: 250)
             .frame(maxWidth: .infinity)
@@ -116,10 +118,6 @@ struct CurveEditorView: View {
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
                     .stroke(Color.primary.opacity(0.08), lineWidth: 1)
             )
-            .onChange(of: editingCurve.points) { _ in
-                editingCurve.normalize()
-                controller.updateCurve(editingCurve)
-            }
 
             // 选中点编辑
             if let id = selectedPointID,
@@ -150,7 +148,10 @@ struct CurveEditorView: View {
                             Slider(
                                 value: Binding(
                                     get: { editingCurve.points[index].temperature },
-                                    set: { editingCurve.points[index].temperature = $0 }
+                                    set: {
+                                        editingCurve.points[index].temperature = $0
+                                        commitEditingCurve(normalize: false)
+                                    }
                                 ),
                                 in: 30...100,
                                 step: 1
@@ -164,7 +165,10 @@ struct CurveEditorView: View {
                             Slider(
                                 value: Binding(
                                     get: { editingCurve.points[index].rpmPercent },
-                                    set: { editingCurve.points[index].rpmPercent = $0 }
+                                    set: {
+                                        editingCurve.points[index].rpmPercent = $0
+                                        commitEditingCurve(normalize: false)
+                                    }
                                 ),
                                 in: 0...100,
                                 step: 1
@@ -175,7 +179,7 @@ struct CurveEditorView: View {
                             guard editingCurve.points.count > 2 else { return }
                             editingCurve.points.removeAll { $0.id == id }
                             selectedPointID = nil
-                            controller.updateCurve(editingCurve)
+                            commitEditingCurve(normalize: true)
                         }
                         .disabled(editingCurve.points.count <= 2)
                     }
@@ -195,9 +199,8 @@ struct CurveEditorView: View {
                     let percent = editingCurve.rpmPercent(for: temp)
                     let point = CurvePoint(temperature: temp, rpmPercent: percent)
                     editingCurve.points.append(point)
-                    editingCurve.normalize()
                     selectedPointID = point.id
-                    controller.updateCurve(editingCurve)
+                    commitEditingCurve(normalize: true)
                 } label: {
                     Label("添加点", systemImage: "plus.circle")
                 }
@@ -216,6 +219,20 @@ struct CurveEditorView: View {
         .onChange(of: controller.selectedCurveID) { _ in
             editingCurve = controller.activeCurve
             selectedPointID = nil
+        }
+        .onDisappear {
+            commitEditingCurve(normalize: true)
+        }
+    }
+
+    /// 将本地 editingCurve 写回 controller 并持久化
+    private func commitEditingCurve(normalize: Bool) {
+        if normalize {
+            editingCurve.normalize()
+            controller.updateCurve(editingCurve)
+            controller.flushSettings()
+        } else {
+            controller.updateCurve(editingCurve)
         }
     }
 
@@ -237,6 +254,8 @@ struct CurveCanvas: View {
     var highRPMThresholdPercent: Double = 100
     var fanMinRPM: Double = 1000
     var fanMaxRPM: Double = 6000
+    var onPointsChanged: (() -> Void)?
+    var onEditEnded: (() -> Void)?
 
     private let tempRange: ClosedRange<Double> = 30...100
     private let rpmRange: ClosedRange<Double> = 0...100
@@ -298,7 +317,11 @@ struct CurveCanvas: View {
                                     if let index = points.firstIndex(where: { $0.id == point.id }) {
                                         points[index].temperature = temperature(for: value.location, in: plot)
                                         points[index].rpmPercent = percent(for: value.location, in: plot)
+                                        onPointsChanged?()
                                     }
+                                }
+                                .onEnded { _ in
+                                    onEditEnded?()
                                 }
                         )
                         .onTapGesture {
@@ -315,6 +338,7 @@ struct CurveCanvas: View {
                 )
                 points.append(point)
                 selectedPointID = point.id
+                onEditEnded?()
             }
         }
     }
