@@ -70,6 +70,8 @@ final class FanController: ObservableObject {
         didSet {
             guard !isLoadingSettings else { return }
             persistSettings()
+            // 立刻通知菜单栏刷新（AppDelegate 也会 Combine 订阅）
+            NotificationCenter.default.post(name: .swiftFanPreferencesDidChange, object: nil)
         }
     }
 
@@ -78,6 +80,7 @@ final class FanController: ObservableObject {
         didSet {
             guard !isLoadingSettings else { return }
             persistSettings()
+            NotificationCenter.default.post(name: .swiftFanPreferencesDidChange, object: nil)
         }
     }
 
@@ -395,4 +398,8 @@ final class FanController: ObservableObject {
             defaults.set(data, forKey: Keys.curves)
         }
     }
+}
+
+extension Notification.Name {
+    static let swiftFanPreferencesDidChange = Notification.Name("me.whynbnb.SwiftFan.preferencesDidChange")
 }

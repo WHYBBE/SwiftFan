@@ -14,17 +14,6 @@ struct MenuBarView: View {
 
             modePicker
 
-            Picker("菜单栏", selection: $controller.menuBarDisplayMode) {
-                ForEach(MenuBarDisplayMode.allCases) { mode in
-                    Text(mode.title).tag(mode)
-                }
-            }
-            .labelsHidden()
-
-            Toggle("彩色温度", isOn: $controller.menuBarColorTemperature)
-                .toggleStyle(.checkbox)
-                .font(.caption)
-
             if controller.mode == .manual {
                 ManualSpeedSlider(
                     percent: $controller.manualPercent,
@@ -64,7 +53,6 @@ struct MenuBarView: View {
 
             Divider()
 
-            // 模式里已有「系统默认」，此处不再重复「系统控制」
             HStack(spacing: 6) {
                 Button {
                     openMainWindow()
@@ -76,12 +64,20 @@ struct MenuBarView: View {
                 .help("打开主窗口")
 
                 Button {
+                    AppSettings.open()
+                } label: {
+                    Label("设置", systemImage: "gearshape")
+                        .frame(maxWidth: .infinity)
+                }
+                .help("菜单栏显示、采样等偏好")
+
+                Button {
                     restart()
                 } label: {
                     Label("重启", systemImage: "arrow.clockwise")
                         .frame(maxWidth: .infinity)
                 }
-                .help("重新启动 SwiftFan（保留菜单栏/主窗口偏好）")
+                .help("重新启动 SwiftFan")
 
                 Button(role: .destructive) {
                     quit()

@@ -11,11 +11,9 @@ struct SwiftFanApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
 
     var body: some Scene {
-        // 主窗口由 AppDelegate 手动管理，这里提供 Settings 场景占位，
-        // 并隐藏默认的 WindowGroup 避免 SPM 下多窗口冲突。
+        // 主窗口由 AppDelegate 管理；Settings 为日常偏好（菜单栏、采样等）
         Settings {
-            SettingsView(controller: FanController.shared)
-                .frame(width: 420, height: 360)
+            PreferencesView(controller: FanController.shared)
         }
     }
 }

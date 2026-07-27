@@ -8,7 +8,7 @@ struct ContentView: View {
         case dashboard
         case curve
         case sensors
-        case settings
+        case diagnostics
 
         var id: String { rawValue }
 
@@ -17,7 +17,7 @@ struct ContentView: View {
             case .dashboard: return "概览"
             case .curve: return "曲线"
             case .sensors: return "传感器"
-            case .settings: return "设置"
+            case .diagnostics: return "诊断"
             }
         }
 
@@ -26,7 +26,7 @@ struct ContentView: View {
             case .dashboard: return "gauge.with.dots.needle.67percent"
             case .curve: return "chart.xyaxis.line"
             case .sensors: return "thermometer.medium"
-            case .settings: return "gearshape"
+            case .diagnostics: return "stethoscope"
             }
         }
     }
@@ -55,19 +55,29 @@ struct ContentView: View {
                     }
                 case .sensors:
                     SensorsView(controller: controller)
-                case .settings:
-                    SettingsView(controller: controller)
+                case .diagnostics:
+                    DiagnosticsView(controller: controller)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Color(nsColor: .windowBackgroundColor))
             .navigationTitle(selectedTab.title)
+            .toolbar {
+                ToolbarItem(placement: .primaryAction) {
+                    Button {
+                        AppSettings.open()
+                    } label: {
+                        Label("设置", systemImage: "gearshape")
+                    }
+                    .help("打开设置（菜单栏、采样等）")
+                }
+            }
         }
         .frame(minWidth: 780, minHeight: 520)
     }
 
     private var sidebarFooter: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 8) {
             Label(
                 controller.platform == .appleSilicon ? "Apple Silicon" : "Intel",
                 systemImage: "cpu"
@@ -92,6 +102,16 @@ struct ContentView: View {
                     .foregroundStyle(.orange)
                     .lineLimit(4)
             }
+
+            Button {
+                AppSettings.open()
+            } label: {
+                Label("设置…", systemImage: "gearshape")
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .buttonStyle(.borderless)
+            .font(.caption)
+            .padding(.top, 4)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -691,146 +711,4 @@ private struct SensorFanCard: View {
     }
 }
 
-// MARK: - Settings
 
-struct SettingsView: View {
-    @ObservedObject var controller: FanController
-
-    var body: some View {
-        Form {
-            Section("采样") {
-                Stepper(
-                    value: $controller.pollInterval,
-                    in: 1...10,
-                    step: 0.5
-                ) {
-                    Text("刷新间隔：\(String(format: "%.1f", controller.pollInterval)) 秒")
-                }
-            }
-
-            Section("菜单栏显示") {
-                Picker("显示模式", selection: $controller.menuBarDisplayMode) {
-                    ForEach(MenuBarDisplayMode.allCases) { mode in
-                        Text(mode.title).tag(mode)
-                    }
-                }
-                Toggle("彩色温度显示", isOn: $controller.menuBarColorTemperature)
-                if controller.menuBarColorTemperature {
-                    VStack(alignment: .leading, spacing: 4) {
-                        colorLegendRow(.cold)
-                        colorLegendRow(.normal)
-                        colorLegendRow(.warm)
-                        colorLegendRow(.hot)
-                    }
-                    .font(.caption)
-                    .padding(.top, 2)
-                }
-                Text(menuBarPreview)
-                    .font(.caption.monospacedDigit())
-                    .foregroundStyle(.secondary)
-            }
-
-            Section("控制") {
-                Button("立即刷新") {
-                    controller.refresh()
-                }
-                Button("恢复系统风扇控制") {
-                    controller.restoreSystemControl()
-                }
-            }
-
-            Section("写入权限 (Helper)") {
-                LabeledContent("Helper 状态") {
-                    Text(controller.helperRunning ? "运行中" : "未运行")
-                        .foregroundStyle(controller.helperRunning ? .green : .orange)
-                }
-                Text("Apple Silicon 上写入 F0Md/F0Tg 需要 root，与 iStat Menus 的 privileged daemon 相同。安装后即可用曲线/手动控速。")
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-                HStack {
-                    Button("安装 Helper…") {
-                        _ = controller.installHelper()
-                    }
-                    .disabled(controller.helperRunning)
-                    Button("卸载 Helper") {
-                        _ = controller.uninstallHelper()
-                    }
-                    Button("检测") {
-                        controller.refreshHelperStatus()
-                    }
-                }
-                if !controller.writeStatus.isEmpty {
-                    Text(controller.writeStatus)
-                        .font(.caption.monospaced())
-                        .textSelection(.enabled)
-                }
-            }
-
-            Section("关于") {
-                LabeledContent("版本", value: "1.1.0")
-                LabeledContent("平台", value: platformText)
-                LabeledContent("SMC", value: controller.smcAvailable ? "已连接" : "不可用")
-                LabeledContent("数据源", value: controller.dataSource)
-                Text("读数走用户态 AppleSMC；写转速走 root Helper（安装后生效）。")
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-            }
-
-            Section("SMC 诊断") {
-                Button("重新探测") {
-                    _ = controller.runDiagnostics()
-                    controller.refresh()
-                }
-                Text(controller.diagnosticsText.isEmpty ? "暂无" : controller.diagnosticsText)
-                    .font(.system(.caption, design: .monospaced))
-                    .textSelection(.enabled)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-
-            Section("安全提示") {
-                Text("过高的持续转速会增加噪音与功耗；过低可能导致过热降频。请根据机型合理设置曲线。")
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-            }
-        }
-        .formStyle(.grouped)
-        .padding()
-    }
-
-    private var platformText: String {
-        switch controller.platform {
-        case .appleSilicon: return "Apple Silicon"
-        case .intel: return "Intel"
-        case .unknown: return "未知"
-        }
-    }
-
-    private var menuBarPreview: String {
-        let temp = controller.primaryTemperature.map { String(format: "%.0f°", $0) } ?? "—°"
-        let rpm = controller.primaryFanRPM.map { String(format: "%.0f", $0) }
-            ?? String(format: "%.0f%%", controller.appliedPercent)
-        let colorNote: String = {
-            guard controller.menuBarColorTemperature,
-                  let t = controller.primaryTemperature else { return "" }
-            let band = TemperatureColorBand.band(for: t)
-            return " · \(band.title)"
-        }()
-        switch controller.menuBarDisplayMode {
-        case .iconOnly: return "预览：[风扇图标]\(colorNote)"
-        case .iconTemp: return "预览：[图标] \(temp)\(colorNote)"
-        case .iconRPM: return "预览：[图标] \(rpm)"
-        case .iconTempRPM: return "预览：[图标] \(temp) \(rpm)\(colorNote)"
-        case .tempRPM: return "预览：\(temp) \(rpm)\(colorNote)"
-        }
-    }
-
-    private func colorLegendRow(_ band: TemperatureColorBand) -> some View {
-        HStack(spacing: 8) {
-            Circle()
-                .fill(Color(nsColor: band.nsColor))
-                .frame(width: 8, height: 8)
-            Text("\(band.title)：\(band.rangeDescription)")
-                .foregroundStyle(.secondary)
-        }
-    }
-}
