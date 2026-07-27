@@ -299,49 +299,411 @@ struct FanRow: View {
 
 struct SensorsView: View {
     @ObservedObject var controller: FanController
+    @State private var expandedCategories: Set<SensorCategory> = []
+    @State private var sortByTemp = true
+
+    private var groupedSensors: [(category: SensorCategory, sensors: [TemperatureSensor])] {
+        let groups = Dictionary(grouping: controller.sensors, by: \.category)
+        return groups.keys.sorted().compactMap { category in
+            guard var list = groups[category], !list.isEmpty else { return nil }
+            if sortByTemp {
+                list.sort { $0.celsius > $1.celsius }
+            } else {
+                list.sort { $0.key < $1.key }
+            }
+            return (category, list)
+        }
+    }
+
+    private var hottest: TemperatureSensor? {
+        controller.sensors.max(by: { $0.celsius < $1.celsius })
+    }
+
+    private var coolest: TemperatureSensor? {
+        controller.sensors.min(by: { $0.celsius < $1.celsius })
+    }
+
+    private var averageTemp: Double? {
+        guard !controller.sensors.isEmpty else { return nil }
+        return controller.sensors.map(\.celsius).reduce(0, +) / Double(controller.sensors.count)
+    }
 
     var body: some View {
-        List {
-            Section("温度传感器") {
-                if controller.sensors.isEmpty {
-                    Text("无可用传感器")
-                        .foregroundStyle(.secondary)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 10) {
+                summaryHeader
+                toolbar
+
+                if controller.sensors.isEmpty && controller.fans.isEmpty {
+                    emptyState
                 } else {
-                    ForEach(controller.sensors.sorted(by: { $0.celsius > $1.celsius })) { sensor in
-                        HStack {
-                            VStack(alignment: .leading) {
-                                Text(sensor.name)
-                                Text(sensor.key)
-                                    .font(.caption.monospaced())
-                                    .foregroundStyle(.secondary)
-                            }
-                            Spacer()
-                            Text(String(format: "%.1f °C", sensor.celsius))
-                                .font(.body.monospacedDigit())
-                                .foregroundStyle(color(for: sensor.celsius))
+                    if !controller.fans.isEmpty {
+                        fansSection
+                    }
+                    VStack(spacing: 6) {
+                        ForEach(groupedSensors, id: \.category) { group in
+                            categorySection(group.category, sensors: group.sensors)
                         }
                     }
                 }
             }
+            .padding()
+        }
+        .background(Color(nsColor: .windowBackgroundColor))
+    }
 
-            Section("风扇") {
+    // MARK: Summary
+
+    private var summaryHeader: some View {
+        HStack(spacing: 12) {
+            SensorSummaryCard(
+                title: "主温度",
+                value: controller.primaryTemperature.map { String(format: "%.1f°", $0) } ?? "--",
+                subtitle: "用于曲线控制",
+                icon: "scope",
+                tint: color(for: controller.primaryTemperature ?? 0)
+            )
+            SensorSummaryCard(
+                title: "最高",
+                value: hottest.map { String(format: "%.1f°", $0.celsius) } ?? "--",
+                subtitle: hottest?.name ?? "—",
+                icon: "flame.fill",
+                tint: color(for: hottest?.celsius ?? 0)
+            )
+            SensorSummaryCard(
+                title: "平均",
+                value: averageTemp.map { String(format: "%.1f°", $0) } ?? "--",
+                subtitle: "\(controller.sensors.count) 个传感器",
+                icon: "chart.bar.fill",
+                tint: .accentColor
+            )
+            SensorSummaryCard(
+                title: "风扇",
+                value: controller.fans.isEmpty ? "--" : "\(controller.fans.count)",
+                subtitle: controller.fans.first.map { "\(Int($0.currentRPM)) RPM" } ?? "未检测到",
+                icon: "fan.fill",
+                tint: .cyan
+            )
+        }
+    }
+
+    private var toolbar: some View {
+        HStack {
+            Text("传感器")
+                .font(.headline)
+            Spacer()
+            Picker("排序", selection: $sortByTemp) {
+                Text("按温度").tag(true)
+                Text("按名称").tag(false)
+            }
+            .pickerStyle(.segmented)
+            .frame(width: 180)
+
+            Button(expandedCategories.count == SensorCategory.allCases.count ? "全部折叠" : "全部展开") {
+                if expandedCategories.count == SensorCategory.allCases.count {
+                    expandedCategories.removeAll()
+                } else {
+                    expandedCategories = Set(SensorCategory.allCases)
+                }
+            }
+            .buttonStyle(.bordered)
+        }
+    }
+
+    private var emptyState: some View {
+        VStack(spacing: 10) {
+            Image(systemName: "thermometer.medium")
+                .font(.system(size: 36))
+                .foregroundStyle(.secondary)
+            Text("暂无传感器数据")
+                .font(.headline)
+            Text("请确认 SMC 已连接，或到设置查看诊断信息")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity, minHeight: 200)
+        .background(Color(nsColor: .controlBackgroundColor))
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+    }
+
+    // MARK: Fans
+
+    private var fansSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            sectionHeader(title: "风扇", icon: "fan.fill", count: controller.fans.count, trailing: nil)
+            VStack(spacing: 8) {
                 ForEach(controller.fans) { fan in
-                    HStack {
-                        Text(fan.name)
-                        Spacer()
-                        Text("\(Int(fan.currentRPM)) RPM")
-                            .monospacedDigit()
+                    SensorFanCard(fan: fan)
+                }
+            }
+        }
+    }
+
+    // MARK: Categories
+
+    private func categorySection(_ category: SensorCategory, sensors: [TemperatureSensor]) -> some View {
+        let expanded = expandedCategories.contains(category)
+        let temps = sensors.map(\.celsius)
+        let maxTemp = temps.max() ?? 0
+        let minTemp = temps.min() ?? 0
+        let avgTemp = temps.isEmpty ? 0 : temps.reduce(0, +) / Double(temps.count)
+        let hottestName = sensors.max(by: { $0.celsius < $1.celsius })?.name ?? ""
+        let tint = color(for: maxTemp)
+
+        return VStack(spacing: 0) {
+            Button {
+                withAnimation(.easeInOut(duration: 0.18)) {
+                    if expanded {
+                        expandedCategories.remove(category)
+                    } else {
+                        expandedCategories.insert(category)
                     }
                 }
+            } label: {
+                HStack(spacing: 10) {
+                    Image(systemName: category.icon)
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(tint)
+                        .frame(width: 28, height: 28)
+                        .background(Color.primary.opacity(0.05), in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+
+                    VStack(alignment: .leading, spacing: 3) {
+                        HStack(spacing: 6) {
+                            Text(category.title)
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(.primary)
+                            Text("\(sensors.count)")
+                                .font(.caption2.weight(.medium))
+                                .foregroundStyle(.secondary)
+                                .padding(.horizontal, 5)
+                                .padding(.vertical, 1)
+                                .background(Color.primary.opacity(0.05))
+                                .clipShape(Capsule())
+
+                            if !expanded {
+                                Text(hottestName)
+                                    .font(.caption)
+                                    .foregroundStyle(.tertiary)
+                                    .lineLimit(1)
+                            }
+                        }
+
+                        if expanded {
+                            Text(String(format: "均温 %.1f° · %.0f–%.0f°", avgTemp, minTemp, maxTemp))
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                        } else {
+                            HStack(spacing: 8) {
+                                GeometryReader { geo in
+                                    ZStack(alignment: .leading) {
+                                        Capsule()
+                                            .fill(Color.primary.opacity(0.06))
+                                        Capsule()
+                                            .fill(tint.opacity(0.7))
+                                            .frame(width: max(6, geo.size.width * CGFloat(min(1, max(0, maxTemp / 100)))))
+                                    }
+                                }
+                                .frame(height: 3)
+                                Text(String(format: "%.0f–%.0f°", minTemp, maxTemp))
+                                    .font(.caption2.monospacedDigit())
+                                    .foregroundStyle(.secondary)
+                                    .fixedSize()
+                            }
+                        }
+                    }
+
+                    Spacer(minLength: 6)
+
+                    Text(String(format: "%.1f°", maxTemp))
+                        .font(.callout.monospacedDigit().weight(.semibold))
+                        .foregroundStyle(tint)
+
+                    Image(systemName: "chevron.right")
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(.tertiary)
+                        .rotationEffect(.degrees(expanded ? 90 : 0))
+                        .frame(width: 10)
+                }
+                .padding(.horizontal, 10)
+                .padding(.vertical, 8)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+
+            if expanded {
+                Divider()
+                    .padding(.leading, 48)
+
+                VStack(spacing: 0) {
+                    ForEach(Array(sensors.enumerated()), id: \.element.id) { index, sensor in
+                        SensorRow(sensor: sensor, maxInGroup: maxTemp)
+                        if index < sensors.count - 1 {
+                            Divider().padding(.leading, 48)
+                        }
+                    }
+                }
+            }
+        }
+        .background(
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .fill(Color(nsColor: .controlBackgroundColor))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .stroke(Color.primary.opacity(0.06), lineWidth: 1)
+        )
+    }
+
+    private func sectionHeader(title: String, icon: String, count: Int, trailing: String?) -> some View {
+        HStack {
+            Label(title, systemImage: icon)
+                .font(.headline)
+            Text("\(count)")
+                .font(.caption2.weight(.semibold))
+                .padding(.horizontal, 6)
+                .padding(.vertical, 2)
+                .background(Color.secondary.opacity(0.15))
+                .clipShape(Capsule())
+            Spacer()
+            if let trailing {
+                Text(trailing)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
         }
     }
 
     private func color(for temp: Double) -> Color {
         if temp >= 85 { return .red }
-        if temp >= 70 { return .orange }
-        if temp >= 55 { return .primary }
+        if temp >= 75 { return .orange }
+        if temp >= 60 { return .yellow }
+        if temp >= 45 { return .primary }
         return .green
+    }
+}
+
+private struct SensorSummaryCard: View {
+    let title: String
+    let value: String
+    let subtitle: String
+    let icon: String
+    let tint: Color
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Label(title, systemImage: icon)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+            Text(value)
+                .font(.system(size: 24, weight: .semibold, design: .rounded))
+                .monospacedDigit()
+                .foregroundStyle(tint)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            Text(subtitle)
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(12)
+        .background(Color(nsColor: .controlBackgroundColor))
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+    }
+}
+
+private struct SensorRow: View {
+    let sensor: TemperatureSensor
+    let maxInGroup: Double
+
+    private var barValue: Double {
+        min(1, max(0, sensor.celsius / max(maxInGroup, 1)))
+    }
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Text(String(format: "%.0f", sensor.celsius))
+                .font(.caption.weight(.bold).monospacedDigit())
+                .foregroundStyle(tempColor)
+                .frame(width: 28, alignment: .trailing)
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(sensor.name)
+                    .font(.subheadline.weight(.medium))
+                HStack(spacing: 6) {
+                    Text(sensor.key)
+                        .font(.caption2.monospaced())
+                        .foregroundStyle(.secondary)
+                    GeometryReader { geo in
+                        ZStack(alignment: .leading) {
+                            Capsule().fill(Color.primary.opacity(0.06))
+                            Capsule()
+                                .fill(tempColor.opacity(0.65))
+                                .frame(width: max(4, geo.size.width * barValue))
+                        }
+                    }
+                    .frame(height: 3)
+                }
+            }
+
+            Spacer(minLength: 6)
+
+            Text(String(format: "%.1f°", sensor.celsius))
+                .font(.subheadline.monospacedDigit().weight(.semibold))
+                .foregroundStyle(tempColor)
+                .frame(width: 56, alignment: .trailing)
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 7)
+    }
+
+    private var tempColor: Color {
+        if sensor.celsius >= 85 { return .red }
+        if sensor.celsius >= 75 { return .orange }
+        if sensor.celsius >= 60 { return .yellow }
+        if sensor.celsius >= 45 { return .primary }
+        return .green
+    }
+}
+
+private struct SensorFanCard: View {
+    let fan: FanInfo
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Label(fan.name, systemImage: "fan.fill")
+                    .font(.body.weight(.medium))
+                if fan.isForced {
+                    Text("强制")
+                        .font(.caption2.bold())
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 2)
+                        .background(Color.accentColor.opacity(0.15))
+                        .foregroundStyle(Color.accentColor)
+                        .clipShape(Capsule())
+                }
+                Spacer()
+                Text("\(Int(fan.currentRPM)) RPM")
+                    .font(.title3.monospacedDigit().weight(.semibold))
+                    .foregroundStyle(fan.currentRPM > FanInfo.highRPMWarningThreshold ? .orange : .primary)
+            }
+            ProgressView(value: fan.percent, total: 100)
+                .tint(fan.currentRPM > FanInfo.highRPMWarningThreshold ? .orange : .accentColor)
+            HStack {
+                Text("Min \(Int(fan.minRPM))")
+                Spacer()
+                Text("目标 \(Int(fan.targetRPM)) · \(Int(fan.percent))%")
+                Spacer()
+                Text("Max \(Int(fan.maxRPM))")
+            }
+            .font(.caption2)
+            .foregroundStyle(.secondary)
+        }
+        .padding(12)
+        .background(Color(nsColor: .controlBackgroundColor))
+        .clipShape(RoundedRectangle(cornerRadius: 12))
     }
 }
 
