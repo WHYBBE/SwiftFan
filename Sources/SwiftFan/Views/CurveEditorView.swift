@@ -119,88 +119,12 @@ struct CurveEditorView: View {
                     .stroke(Color.primary.opacity(0.08), lineWidth: 1)
             )
 
-            // 选中点编辑
-            if let id = selectedPointID,
-               let index = editingCurve.points.firstIndex(where: { $0.id == id }) {
-                let pointRPM = FanInfo.rpm(
-                    fromPercent: editingCurve.points[index].rpmPercent,
-                    min: fanMinRPM,
-                    max: fanMaxRPM
-                )
-                VStack(alignment: .leading, spacing: 10) {
-                    HStack {
-                        Text("编辑控制点")
-                            .font(.subheadline.weight(.semibold))
-                        Spacer()
-                        Text(String(format: "%.0f°C · %d%% · ≈%d RPM",
-                                    editingCurve.points[index].temperature,
-                                    Int(editingCurve.points[index].rpmPercent),
-                                    Int(pointRPM)))
-                            .font(.caption.monospacedDigit())
-                            .foregroundStyle(pointRPM > FanInfo.highRPMWarningThreshold ? .orange : .secondary)
-                    }
-
-                    HStack(spacing: 16) {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text("温度")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                            Slider(
-                                value: Binding(
-                                    get: { editingCurve.points[index].temperature },
-                                    set: {
-                                        editingCurve.points[index].temperature = $0
-                                        commitEditingCurve(normalize: false)
-                                    }
-                                ),
-                                in: 30...100,
-                                step: 1
-                            )
-                        }
-
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text("转速 %")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                            Slider(
-                                value: Binding(
-                                    get: { editingCurve.points[index].rpmPercent },
-                                    set: {
-                                        editingCurve.points[index].rpmPercent = $0
-                                        commitEditingCurve(normalize: false)
-                                    }
-                                ),
-                                in: 0...100,
-                                step: 1
-                            )
-                        }
-
-                        Button("删除点", role: .destructive) {
-                            guard editingCurve.points.count > 2 else { return }
-                            editingCurve.points.removeAll { $0.id == id }
-                            selectedPointID = nil
-                            commitEditingCurve(normalize: true)
-                        }
-                        .disabled(editingCurve.points.count <= 2)
-                    }
-                }
-                .padding(10)
-                .background(Color(nsColor: .controlBackgroundColor))
-                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
-            } else {
-                Text("拖动控制点编辑；双击图表空白处添加点。橙色虚线以上为 \(Int(FanInfo.highRPMWarningThreshold))+ RPM。")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
+            // 控制点编辑（下拉选点 + 滑条）
+            pointEditorPanel
 
             HStack {
                 Button {
-                    let temp = min(100, (editingCurve.points.map(\.temperature).max() ?? 70) + 5)
-                    let percent = editingCurve.rpmPercent(for: temp)
-                    let point = CurvePoint(temperature: temp, rpmPercent: percent)
-                    editingCurve.points.append(point)
-                    selectedPointID = point.id
-                    commitEditingCurve(normalize: true)
+                    addControlPoint()
                 } label: {
                     Label("添加点", systemImage: "plus.circle")
                 }
@@ -216,13 +140,177 @@ struct CurveEditorView: View {
                 }
             }
         }
+        .onAppear {
+            ensureSelectedPoint()
+        }
         .onChange(of: controller.selectedCurveID) { _ in
             editingCurve = controller.activeCurve
             selectedPointID = nil
+            ensureSelectedPoint()
+        }
+        .onChange(of: editingCurve.points.count) { _ in
+            ensureSelectedPoint()
         }
         .onDisappear {
             commitEditingCurve(normalize: true)
         }
+    }
+
+    /// 按温度排序后的控制点（下拉列表用）
+    private var sortedPoints: [CurvePoint] {
+        editingCurve.points.sorted { $0.temperature < $1.temperature }
+    }
+
+    private var pointEditorPanel: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 10) {
+                Text("编辑控制点")
+                    .font(.subheadline.weight(.semibold))
+
+                Picker("控制点", selection: Binding(
+                    get: {
+                        // 若当前选中无效，回退到第一个
+                        if let id = selectedPointID,
+                           editingCurve.points.contains(where: { $0.id == id }) {
+                            return id
+                        }
+                        return sortedPoints.first?.id
+                    },
+                    set: { selectedPointID = $0 }
+                )) {
+                    ForEach(Array(sortedPoints.enumerated()), id: \.element.id) { offset, point in
+                        let rpm = FanInfo.rpm(fromPercent: point.rpmPercent, min: fanMinRPM, max: fanMaxRPM)
+                        Text(String(format: "点 %d · %.0f°C · %d%% · ≈%d RPM",
+                                    offset + 1,
+                                    point.temperature,
+                                    Int(point.rpmPercent),
+                                    Int(rpm)))
+                            .tag(Optional(point.id))
+                    }
+                }
+                .labelsHidden()
+                .frame(maxWidth: 280)
+
+                Spacer(minLength: 8)
+
+                if let id = selectedPointID,
+                   let index = editingCurve.points.firstIndex(where: { $0.id == id }) {
+                    let pointRPM = FanInfo.rpm(
+                        fromPercent: editingCurve.points[index].rpmPercent,
+                        min: fanMinRPM,
+                        max: fanMaxRPM
+                    )
+                    Text(String(format: "%.0f°C · %d%% · ≈%d RPM",
+                                editingCurve.points[index].temperature,
+                                Int(editingCurve.points[index].rpmPercent),
+                                Int(pointRPM)))
+                        .font(.caption.monospacedDigit())
+                        .foregroundStyle(pointRPM > FanInfo.highRPMWarningThreshold ? .orange : .secondary)
+                }
+            }
+
+            if let id = selectedPointID,
+               let index = editingCurve.points.firstIndex(where: { $0.id == id }) {
+                HStack(spacing: 16) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack {
+                            Text("温度")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                            Spacer()
+                            Text("\(Int(editingCurve.points[index].temperature))°C")
+                                .font(.caption.monospacedDigit())
+                                .foregroundStyle(.secondary)
+                        }
+                        Slider(
+                            value: Binding(
+                                get: { editingCurve.points[index].temperature },
+                                set: {
+                                    editingCurve.points[index].temperature = $0
+                                    commitEditingCurve(normalize: false)
+                                }
+                            ),
+                            in: 30...100,
+                            step: 1
+                        )
+                    }
+
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack {
+                            Text("转速 %")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                            Spacer()
+                            let rpm = FanInfo.rpm(
+                                fromPercent: editingCurve.points[index].rpmPercent,
+                                min: fanMinRPM,
+                                max: fanMaxRPM
+                            )
+                            Text("\(Int(editingCurve.points[index].rpmPercent))% · \(Int(rpm)) RPM")
+                                .font(.caption.monospacedDigit())
+                                .foregroundStyle(rpm > FanInfo.highRPMWarningThreshold ? .orange : .secondary)
+                        }
+                        Slider(
+                            value: Binding(
+                                get: { editingCurve.points[index].rpmPercent },
+                                set: {
+                                    editingCurve.points[index].rpmPercent = $0
+                                    commitEditingCurve(normalize: false)
+                                }
+                            ),
+                            in: 0...100,
+                            step: 1
+                        )
+                    }
+
+                    Button("删除点", role: .destructive) {
+                        deleteSelectedPoint()
+                    }
+                    .disabled(editingCurve.points.count <= 2)
+                }
+            } else {
+                Text("暂无控制点，请点击「添加点」")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .padding(10)
+        .background(Color(nsColor: .controlBackgroundColor))
+        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+    }
+
+    private func ensureSelectedPoint() {
+        if let id = selectedPointID,
+           editingCurve.points.contains(where: { $0.id == id }) {
+            return
+        }
+        selectedPointID = sortedPoints.first?.id
+    }
+
+    private func addControlPoint() {
+        let temp = min(100, (editingCurve.points.map(\.temperature).max() ?? 70) + 5)
+        let percent = editingCurve.rpmPercent(for: temp)
+        let point = CurvePoint(temperature: temp, rpmPercent: percent)
+        editingCurve.points.append(point)
+        selectedPointID = point.id
+        commitEditingCurve(normalize: true)
+    }
+
+    private func deleteSelectedPoint() {
+        guard editingCurve.points.count > 2,
+              let id = selectedPointID else { return }
+        let sorted = sortedPoints
+        let removedIndex = sorted.firstIndex(where: { $0.id == id })
+        editingCurve.points.removeAll { $0.id == id }
+        // 删除后选中相邻点
+        let remaining = editingCurve.points.sorted { $0.temperature < $1.temperature }
+        if let removedIndex, !remaining.isEmpty {
+            let next = min(removedIndex, remaining.count - 1)
+            selectedPointID = remaining[next].id
+        } else {
+            selectedPointID = remaining.first?.id
+        }
+        commitEditingCurve(normalize: true)
     }
 
     /// 将本地 editingCurve 写回 controller 并持久化
@@ -259,8 +347,8 @@ struct CurveCanvas: View {
 
     private let tempRange: ClosedRange<Double> = 30...100
     private let rpmRange: ClosedRange<Double> = 0...100
-    /// 左侧给 Y 刻度，底部给 X 刻度，避免标签挤在绘图区
-    private let plotInset = EdgeInsets(top: 18, leading: 52, bottom: 38, trailing: 14)
+    /// 左侧给 Y 刻度，顶部给轴标题，底部给 X 刻度，避免标签重叠
+    private let plotInset = EdgeInsets(top: 28, leading: 52, bottom: 38, trailing: 14)
     private let yTicks: [Double] = [0, 25, 50, 75, 100]
     private let xTicks: [Double] = [30, 40, 50, 60, 70, 80, 90, 100]
 
@@ -407,14 +495,15 @@ struct CurveCanvas: View {
             }
             .stroke(Color.primary.opacity(0.28), lineWidth: 1)
 
-            // Y 轴刻度标签（右对齐，贴轴线）
+            // Y 轴刻度标签（右对齐，贴轴线；100% 略下移避免与轴标题重叠）
             ForEach(yTicks, id: \.self) { p in
                 let y = yPos(percent: p, in: plot)
+                let labelY = p == 100 ? y + 7 : (p == 0 ? y - 6 : y)
                 Text("\(Int(p))%")
                     .font(.system(size: 10, weight: .medium, design: .monospaced))
                     .foregroundStyle(.secondary)
                     .frame(width: 40, alignment: .trailing)
-                    .position(x: plot.minX - 26, y: y)
+                    .position(x: plot.minX - 26, y: labelY)
             }
 
             // X 轴刻度标签
@@ -426,21 +515,17 @@ struct CurveCanvas: View {
                     .position(x: x, y: plot.maxY + 14)
             }
 
-            // 轴标题（水平，不旋转）
+            // Y 轴标题：固定在绘图区上方，与 100% 刻度错开
             Text("转速 %")
                 .font(.system(size: 10, weight: .semibold))
                 .foregroundStyle(.secondary)
-                .position(x: plot.minX - 28, y: max(8, plot.minY - 8))
+                .position(x: plot.minX - 26, y: 10)
 
-            HStack(spacing: 4) {
-                Text("温度 °C")
-                    .font(.system(size: 10, weight: .semibold))
-                Text("（刻度：\(Int(tempRange.lowerBound))–\(Int(tempRange.upperBound))）")
-                    .font(.system(size: 9))
-                    .foregroundStyle(.tertiary)
-            }
-            .foregroundStyle(.secondary)
-            .position(x: plot.midX, y: size.height - 10)
+            // X 轴标题：底部居中
+            Text("温度 °C")
+                .font(.system(size: 10, weight: .semibold))
+                .foregroundStyle(.secondary)
+                .position(x: plot.midX, y: size.height - 10)
         }
         .frame(width: size.width, height: size.height, alignment: .topLeading)
     }
