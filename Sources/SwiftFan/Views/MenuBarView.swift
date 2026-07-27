@@ -21,6 +21,10 @@ struct MenuBarView: View {
             }
             .labelsHidden()
 
+            Toggle("彩色温度", isOn: $controller.menuBarColorTemperature)
+                .toggleStyle(.checkbox)
+                .font(.caption)
+
             if controller.mode == .manual {
                 ManualSpeedSlider(
                     percent: $controller.manualPercent,

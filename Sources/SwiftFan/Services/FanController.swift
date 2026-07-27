@@ -73,6 +73,14 @@ final class FanController: ObservableObject {
         }
     }
 
+    /// 菜单栏温度彩色显示（按色阶着色）
+    @Published var menuBarColorTemperature = false {
+        didSet {
+            guard !isLoadingSettings else { return }
+            persistSettings()
+        }
+    }
+
     private let smc = SMCService.shared
     private var timer: Timer?
     private let defaults = UserDefaults.standard
@@ -89,6 +97,7 @@ final class FanController: ObservableObject {
         static let interval = "pollInterval"
         static let launch = "launchAtLogin"
         static let menuBarDisplay = "menuBarDisplayMode"
+        static let menuBarColorTemp = "menuBarColorTemperature"
     }
 
     /// 当前平均/主风扇转速（菜单栏显示用）
@@ -370,6 +379,7 @@ final class FanController: ObservableObject {
            let display = MenuBarDisplayMode(rawValue: raw) {
             menuBarDisplayMode = display
         }
+        menuBarColorTemperature = defaults.bool(forKey: Keys.menuBarColorTemp)
     }
 
     private func persistSettings() {
@@ -380,6 +390,7 @@ final class FanController: ObservableObject {
         defaults.set(launchAtLogin, forKey: Keys.launch)
         defaults.set(selectedCurveID?.uuidString, forKey: Keys.curveID)
         defaults.set(menuBarDisplayMode.rawValue, forKey: Keys.menuBarDisplay)
+        defaults.set(menuBarColorTemperature, forKey: Keys.menuBarColorTemp)
         if let data = try? JSONEncoder().encode(curves) {
             defaults.set(data, forKey: Keys.curves)
         }

@@ -68,44 +68,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let temp = controller.primaryTemperature
         let rpm = controller.primaryFanRPM
         let percent = controller.appliedPercent
+        let colorTemp = controller.menuBarColorTemperature
 
-        let fanImage = NSImage(systemSymbolName: "fan.fill", accessibilityDescription: "SwiftFan")
-        fanImage?.isTemplate = true
-
-        if mode.showsIcon {
-            button.image = fanImage
-            button.imagePosition = .imageLeading
-        } else {
-            button.image = nil
-            button.imagePosition = .noImage
-        }
-
-        switch mode {
-        case .iconOnly:
-            button.title = ""
-        case .iconTemp:
-            if let temp {
-                button.title = String(format: " %.0f°", temp)
-            } else {
-                button.title = " —°"
-            }
-        case .iconRPM:
-            if let rpm {
-                button.title = String(format: " %.0f", rpm)
-            } else {
-                button.title = String(format: " %.0f%%", percent)
-            }
-        case .iconTempRPM:
-            let t = temp.map { String(format: "%.0f°", $0) } ?? "—°"
-            let r = rpm.map { String(format: "%.0f", $0) } ?? String(format: "%.0f%%", percent)
-            button.title = " \(t) \(r)"
-        case .tempRPM:
-            let t = temp.map { String(format: "%.0f°", $0) } ?? "—°"
-            let r = rpm.map { String(format: "%.0f", $0) } ?? String(format: "%.0f%%", percent)
-            button.title = "\(t) \(r)"
-        }
-
-        // 无图标时略收紧；有文字时用 variable length
+        // 统一自绘，保证彩色/非彩色位置一致；非彩色为 template 随菜单栏反色
+        button.title = ""
+        button.attributedTitle = NSAttributedString(string: "")
+        button.contentTintColor = nil
+        button.imagePosition = .imageOnly
+        button.image = StatusItemRenderer.render(
+            mode: mode,
+            temperature: temp,
+            rpm: rpm,
+            percent: percent,
+            colorTemperature: colorTemp
+        )
         statusItem?.length = NSStatusItem.variableLength
     }
 

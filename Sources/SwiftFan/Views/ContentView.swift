@@ -714,6 +714,17 @@ struct SettingsView: View {
                         Text(mode.title).tag(mode)
                     }
                 }
+                Toggle("彩色温度显示", isOn: $controller.menuBarColorTemperature)
+                if controller.menuBarColorTemperature {
+                    VStack(alignment: .leading, spacing: 4) {
+                        colorLegendRow(.cold)
+                        colorLegendRow(.normal)
+                        colorLegendRow(.warm)
+                        colorLegendRow(.hot)
+                    }
+                    .font(.caption)
+                    .padding(.top, 2)
+                }
                 Text(menuBarPreview)
                     .font(.caption.monospacedDigit())
                     .foregroundStyle(.secondary)
@@ -798,12 +809,28 @@ struct SettingsView: View {
         let temp = controller.primaryTemperature.map { String(format: "%.0f°", $0) } ?? "—°"
         let rpm = controller.primaryFanRPM.map { String(format: "%.0f", $0) }
             ?? String(format: "%.0f%%", controller.appliedPercent)
+        let colorNote: String = {
+            guard controller.menuBarColorTemperature,
+                  let t = controller.primaryTemperature else { return "" }
+            let band = TemperatureColorBand.band(for: t)
+            return " · \(band.title)"
+        }()
         switch controller.menuBarDisplayMode {
-        case .iconOnly: return "预览：[风扇图标]"
-        case .iconTemp: return "预览：[图标] \(temp)"
+        case .iconOnly: return "预览：[风扇图标]\(colorNote)"
+        case .iconTemp: return "预览：[图标] \(temp)\(colorNote)"
         case .iconRPM: return "预览：[图标] \(rpm)"
-        case .iconTempRPM: return "预览：[图标] \(temp) \(rpm)"
-        case .tempRPM: return "预览：\(temp) \(rpm)"
+        case .iconTempRPM: return "预览：[图标] \(temp) \(rpm)\(colorNote)"
+        case .tempRPM: return "预览：\(temp) \(rpm)\(colorNote)"
+        }
+    }
+
+    private func colorLegendRow(_ band: TemperatureColorBand) -> some View {
+        HStack(spacing: 8) {
+            Circle()
+                .fill(Color(nsColor: band.nsColor))
+                .frame(width: 8, height: 8)
+            Text("\(band.title)：\(band.rangeDescription)")
+                .foregroundStyle(.secondary)
         }
     }
 }

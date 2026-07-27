@@ -1,4 +1,5 @@
 import Foundation
+import AppKit
 
 struct FanInfo: Identifiable, Equatable {
     let id: Int
@@ -165,5 +166,58 @@ enum MenuBarDisplayMode: String, CaseIterable, Identifiable, Codable {
         case .tempRPM: return false
         default: return true
         }
+    }
+}
+
+/// 温度色阶（菜单栏彩色模式）
+enum TemperatureColorBand: String, CaseIterable {
+    case cold      // 蓝 <35
+    case normal    // 绿 35–45
+    case warm      // 橙 46–55
+    case hot       // 红 ≥56
+
+    var title: String {
+        switch self {
+        case .cold: return "低温"
+        case .normal: return "正常"
+        case .warm: return "偏高"
+        case .hot: return "过热"
+        }
+    }
+
+    var rangeDescription: String {
+        switch self {
+        case .cold: return "< 35°C"
+        case .normal: return "35–46°C"
+        case .warm: return "46–56°C"
+        case .hot: return "≥ 56°C"
+        }
+    }
+
+    /// 菜单栏绘制用
+    var nsColor: NSColor {
+        switch self {
+        case .cold:
+            return NSColor(red: 0.459, green: 0.808, blue: 0.984, alpha: 1)
+        case .normal:
+            return NSColor(red: 0.2, green: 0.8, blue: 0.3, alpha: 1)
+        case .warm:
+            return NSColor(red: 1.0, green: 0.6, blue: 0.0, alpha: 1)
+        case .hot:
+            return NSColor(red: 1.0, green: 0.25, blue: 0.2, alpha: 1)
+        }
+    }
+
+    static func band(for celsius: Double) -> TemperatureColorBand {
+        switch celsius {
+        case ..<35.0: return .cold
+        case 35.0..<46.0: return .normal
+        case 46.0..<56.0: return .warm
+        default: return .hot
+        }
+    }
+
+    static func color(for celsius: Double) -> NSColor {
+        band(for: celsius).nsColor
     }
 }
