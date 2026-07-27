@@ -66,6 +66,13 @@ final class FanController: ObservableObject {
         }
     }
 
+    @Published var menuBarDisplayMode: MenuBarDisplayMode = .iconTemp {
+        didSet {
+            guard !isLoadingSettings else { return }
+            persistSettings()
+        }
+    }
+
     private let smc = SMCService.shared
     private var timer: Timer?
     private let defaults = UserDefaults.standard
@@ -81,6 +88,13 @@ final class FanController: ObservableObject {
         static let curves = "fanCurves"
         static let interval = "pollInterval"
         static let launch = "launchAtLogin"
+        static let menuBarDisplay = "menuBarDisplayMode"
+    }
+
+    /// 当前平均/主风扇转速（菜单栏显示用）
+    var primaryFanRPM: Double? {
+        guard !fans.isEmpty else { return nil }
+        return fans.map(\.currentRPM).max()
     }
 
     var activeCurve: FanCurve {
@@ -352,6 +366,10 @@ final class FanController: ObservableObject {
         manualPercent = defaults.object(forKey: Keys.manual) as? Double ?? 40
         pollInterval = defaults.object(forKey: Keys.interval) as? Double ?? 2.0
         launchAtLogin = defaults.bool(forKey: Keys.launch)
+        if let raw = defaults.string(forKey: Keys.menuBarDisplay),
+           let display = MenuBarDisplayMode(rawValue: raw) {
+            menuBarDisplayMode = display
+        }
     }
 
     private func persistSettings() {
@@ -361,6 +379,7 @@ final class FanController: ObservableObject {
         defaults.set(pollInterval, forKey: Keys.interval)
         defaults.set(launchAtLogin, forKey: Keys.launch)
         defaults.set(selectedCurveID?.uuidString, forKey: Keys.curveID)
+        defaults.set(menuBarDisplayMode.rawValue, forKey: Keys.menuBarDisplay)
         if let data = try? JSONEncoder().encode(curves) {
             defaults.set(data, forKey: Keys.curves)
         }

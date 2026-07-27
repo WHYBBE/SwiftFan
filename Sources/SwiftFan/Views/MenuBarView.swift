@@ -14,6 +14,13 @@ struct MenuBarView: View {
 
             modePicker
 
+            Picker("菜单栏", selection: $controller.menuBarDisplayMode) {
+                ForEach(MenuBarDisplayMode.allCases) { mode in
+                    Text(mode.title).tag(mode)
+                }
+            }
+            .labelsHidden()
+
             if controller.mode == .manual {
                 ManualSpeedSlider(
                     percent: $controller.manualPercent,

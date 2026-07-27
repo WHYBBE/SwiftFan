@@ -139,3 +139,31 @@ enum HardwarePlatform: String {
     case intel
     case unknown
 }
+
+/// 菜单栏状态项显示模式
+enum MenuBarDisplayMode: String, CaseIterable, Identifiable, Codable {
+    case iconOnly
+    case iconTemp
+    case iconRPM
+    case iconTempRPM
+    case tempRPM
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .iconOnly: return "仅图标"
+        case .iconTemp: return "图标 + 温度"
+        case .iconRPM: return "图标 + 转速"
+        case .iconTempRPM: return "图标 + 温度 + 转速"
+        case .tempRPM: return "温度 + 转速"
+        }
+    }
+
+    var showsIcon: Bool {
+        switch self {
+        case .tempRPM: return false
+        default: return true
+        }
+    }
+}

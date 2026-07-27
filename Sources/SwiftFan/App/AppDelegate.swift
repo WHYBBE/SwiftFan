@@ -49,30 +49,64 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         guard let button = statusItem?.button else { return }
 
-        button.image = NSImage(systemSymbolName: "fan.fill", accessibilityDescription: "SwiftFan")
-        button.imagePosition = .imageLeading
         button.action = #selector(togglePopover)
         button.target = self
         button.sendAction(on: [.leftMouseUp, .rightMouseUp])
+        updateStatusItemAppearance()
 
-        Timer.scheduledTimer(withTimeInterval: 2.0, repeats: true) { [weak self] _ in
+        Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] _ in
             Task { @MainActor in
-                self?.updateStatusTitle()
+                self?.updateStatusItemAppearance()
             }
-        }
-        Task { @MainActor in
-            updateStatusTitle()
         }
     }
 
     @MainActor
-    private func updateStatusTitle() {
+    private func updateStatusItemAppearance() {
         guard let button = statusItem?.button else { return }
-        if let temp = controller.primaryTemperature {
-            button.title = String(format: " %.0f°", temp)
+        let mode = controller.menuBarDisplayMode
+        let temp = controller.primaryTemperature
+        let rpm = controller.primaryFanRPM
+        let percent = controller.appliedPercent
+
+        let fanImage = NSImage(systemSymbolName: "fan.fill", accessibilityDescription: "SwiftFan")
+        fanImage?.isTemplate = true
+
+        if mode.showsIcon {
+            button.image = fanImage
+            button.imagePosition = .imageLeading
         } else {
-            button.title = ""
+            button.image = nil
+            button.imagePosition = .noImage
         }
+
+        switch mode {
+        case .iconOnly:
+            button.title = ""
+        case .iconTemp:
+            if let temp {
+                button.title = String(format: " %.0f°", temp)
+            } else {
+                button.title = " —°"
+            }
+        case .iconRPM:
+            if let rpm {
+                button.title = String(format: " %.0f", rpm)
+            } else {
+                button.title = String(format: " %.0f%%", percent)
+            }
+        case .iconTempRPM:
+            let t = temp.map { String(format: "%.0f°", $0) } ?? "—°"
+            let r = rpm.map { String(format: "%.0f", $0) } ?? String(format: "%.0f%%", percent)
+            button.title = " \(t) \(r)"
+        case .tempRPM:
+            let t = temp.map { String(format: "%.0f°", $0) } ?? "—°"
+            let r = rpm.map { String(format: "%.0f", $0) } ?? String(format: "%.0f%%", percent)
+            button.title = "\(t) \(r)"
+        }
+
+        // 无图标时略收紧；有文字时用 variable length
+        statusItem?.length = NSStatusItem.variableLength
     }
 
     // MARK: - Popover

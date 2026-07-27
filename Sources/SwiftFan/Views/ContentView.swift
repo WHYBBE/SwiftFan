@@ -708,6 +708,17 @@ struct SettingsView: View {
                 }
             }
 
+            Section("菜单栏显示") {
+                Picker("显示模式", selection: $controller.menuBarDisplayMode) {
+                    ForEach(MenuBarDisplayMode.allCases) { mode in
+                        Text(mode.title).tag(mode)
+                    }
+                }
+                Text(menuBarPreview)
+                    .font(.caption.monospacedDigit())
+                    .foregroundStyle(.secondary)
+            }
+
             Section("控制") {
                 Button("立即刷新") {
                     controller.refresh()
@@ -780,6 +791,19 @@ struct SettingsView: View {
         case .appleSilicon: return "Apple Silicon"
         case .intel: return "Intel"
         case .unknown: return "未知"
+        }
+    }
+
+    private var menuBarPreview: String {
+        let temp = controller.primaryTemperature.map { String(format: "%.0f°", $0) } ?? "—°"
+        let rpm = controller.primaryFanRPM.map { String(format: "%.0f", $0) }
+            ?? String(format: "%.0f%%", controller.appliedPercent)
+        switch controller.menuBarDisplayMode {
+        case .iconOnly: return "预览：[风扇图标]"
+        case .iconTemp: return "预览：[图标] \(temp)"
+        case .iconRPM: return "预览：[图标] \(rpm)"
+        case .iconTempRPM: return "预览：[图标] \(temp) \(rpm)"
+        case .tempRPM: return "预览：\(temp) \(rpm)"
         }
     }
 }
