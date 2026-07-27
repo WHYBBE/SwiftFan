@@ -136,29 +136,13 @@ struct DashboardView: View {
                         .pickerStyle(.segmented)
 
                         if controller.mode == .manual {
-                            let minRPM = controller.fans.map(\.minRPM).min() ?? 1000
-                            let maxRPM = controller.fans.map(\.maxRPM).max() ?? 6000
-                            let manualRPM = FanInfo.rpm(fromPercent: controller.manualPercent, min: minRPM, max: maxRPM)
-                            VStack(alignment: .leading, spacing: 6) {
-                                HStack {
-                                    Text("手动转速")
-                                    Slider(value: $controller.manualPercent, in: 0...100, step: 1)
-                                    Text("\(Int(controller.manualPercent))%")
-                                        .monospacedDigit()
-                                        .frame(width: 44, alignment: .trailing)
-                                }
-                                Text("≈ \(Int(manualRPM)) RPM")
-                                    .font(.caption.monospacedDigit())
-                                    .foregroundStyle(manualRPM > FanInfo.highRPMWarningThreshold ? .orange : .secondary)
-                                if manualRPM > FanInfo.highRPMWarningThreshold {
-                                    Label(
-                                        "超过 \(Int(FanInfo.highRPMWarningThreshold)) RPM，长时间高转速可能加速风扇磨损",
-                                        systemImage: "exclamationmark.triangle.fill"
-                                    )
-                                    .font(.caption)
-                                    .foregroundStyle(.orange)
-                                }
-                            }
+                            ManualSpeedSlider(
+                                percent: $controller.manualPercent,
+                                minRPM: controller.fans.map(\.minRPM).min() ?? 1000,
+                                maxRPM: controller.fans.map(\.maxRPM).max() ?? 6000,
+                                title: "手动转速",
+                                compact: false
+                            )
                         }
 
                         if controller.mode == .auto {

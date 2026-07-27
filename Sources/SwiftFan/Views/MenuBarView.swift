@@ -15,19 +15,13 @@ struct MenuBarView: View {
             modePicker
 
             if controller.mode == .manual {
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack {
-                        Text("转速")
-                        Spacer()
-                        let minRPM = controller.fans.map(\.minRPM).min() ?? 1000
-                        let maxRPM = controller.fans.map(\.maxRPM).max() ?? 6000
-                        let rpm = FanInfo.rpm(fromPercent: controller.manualPercent, min: minRPM, max: maxRPM)
-                        Text("\(Int(controller.manualPercent))% · ≈\(Int(rpm)) RPM")
-                            .font(.caption.monospacedDigit())
-                            .foregroundStyle(rpm > FanInfo.highRPMWarningThreshold ? .orange : .secondary)
-                    }
-                    Slider(value: $controller.manualPercent, in: 0...100, step: 1)
-                }
+                ManualSpeedSlider(
+                    percent: $controller.manualPercent,
+                    minRPM: controller.fans.map(\.minRPM).min() ?? 1000,
+                    maxRPM: controller.fans.map(\.maxRPM).max() ?? 6000,
+                    title: "转速",
+                    compact: true
+                )
             }
 
             if controller.mode == .auto {
@@ -183,5 +177,56 @@ struct MenuBarView: View {
         if temp >= 85 { return .red }
         if temp >= 70 { return .orange }
         return .accentColor
+    }
+}
+
+/// 手动转速滑条：两端显示 0% / 100% 与对应 RPM 刻度
+struct ManualSpeedSlider: View {
+    @Binding var percent: Double
+    var minRPM: Double
+    var maxRPM: Double
+    var title: String
+    var compact: Bool
+
+    private var currentRPM: Double {
+        FanInfo.rpm(fromPercent: percent, min: minRPM, max: maxRPM)
+    }
+
+    private var isHigh: Bool {
+        currentRPM > FanInfo.highRPMWarningThreshold
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: compact ? 4 : 6) {
+            HStack {
+                Text(title)
+                    .font(compact ? .body : .body)
+                Spacer()
+                Text("\(Int(percent))% · ≈\(Int(currentRPM)) RPM")
+                    .font(.caption.monospacedDigit())
+                    .foregroundStyle(isHigh ? .orange : .secondary)
+            }
+
+            Slider(value: $percent, in: 0...100, step: 1)
+
+            HStack {
+                Text("0% · \(Int(minRPM))")
+                    .font(.caption2.monospacedDigit())
+                    .foregroundStyle(.secondary)
+                Spacer()
+                Text("100% · \(Int(maxRPM)) RPM")
+                    .font(.caption2.monospacedDigit())
+                    .foregroundStyle(.secondary)
+            }
+
+            if !compact, isHigh {
+                Label(
+                    "超过 \(Int(FanInfo.highRPMWarningThreshold)) RPM，长时间高转速可能加速风扇磨损",
+                    systemImage: "exclamationmark.triangle.fill"
+                )
+                .font(.caption)
+                .foregroundStyle(.orange)
+            }
+        }
     }
 }
