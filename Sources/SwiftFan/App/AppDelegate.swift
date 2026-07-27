@@ -9,26 +9,35 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var mainWindow: NSWindow?
     private var controller: FanController { FanController.shared }
 
+    private enum Prefs {
+        /// 上次退出时主窗口是否处于打开状态；用于下次启动是否显示主窗口
+        static let openMainWindowOnLaunch = "openMainWindowOnLaunch"
+    }
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
         setupStatusItem()
         setupPopover()
 
-        // 首次启动打开主窗口，便于用户发现
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in
-            self?.showMainWindow()
+        let shouldOpenMain = UserDefaults.standard.object(forKey: Prefs.openMainWindowOnLaunch) as? Bool ?? true
+        if shouldOpenMain {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { [weak self] in
+                self?.showMainWindow()
+            }
         }
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
-        if !flag {
-            showMainWindow()
-        }
+        // Dock 图标点击 / 再次打开应用：始终显示主窗口
+        showMainWindow()
         return true
     }
 
     func applicationWillTerminate(_ notification: Notification) {
-        // 退出时尽量交还系统控制，避免风扇卡在强制转速
+        // 按当前主窗口是否可见写入启动偏好
+        let mainVisible = mainWindow?.isVisible == true
+        UserDefaults.standard.set(mainVisible, forKey: Prefs.openMainWindowOnLaunch)
+
         if !controller.isDemoMode {
             SMCService.shared.releaseAllFans()
         }
@@ -46,7 +55,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         button.target = self
         button.sendAction(on: [.leftMouseUp, .rightMouseUp])
 
-        // 周期性更新菜单栏标题
         Timer.scheduledTimer(withTimeInterval: 2.0, repeats: true) { [weak self] _ in
             Task { @MainActor in
                 self?.updateStatusTitle()
@@ -67,19 +75,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    // MARK: - Popover (菜单栏面板)
+    // MARK: - Popover
 
     private func setupPopover() {
         let popover = NSPopover()
         popover.behavior = .transient
         popover.animates = true
-        popover.contentSize = NSSize(width: 280, height: 320)
+        popover.contentSize = NSSize(width: 300, height: 360)
         popover.contentViewController = NSHostingController(
             rootView: MenuBarView(
                 controller: controller,
                 openMainWindow: { [weak self] in
                     self?.popover?.performClose(nil)
                     self?.showMainWindow()
+                },
+                restart: { [weak self] in
+                    self?.popover?.performClose(nil)
+                    self?.restartApp()
                 },
                 quit: { [weak self] in
                     self?.quitApp()
@@ -92,7 +104,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @objc private func togglePopover(_ sender: Any?) {
         guard let button = statusItem?.button, let popover else { return }
 
-        // 右键：直接打开主窗口
         if let event = NSApp.currentEvent, event.type == .rightMouseUp {
             showMainWindow()
             return
@@ -109,6 +120,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     // MARK: - Main Window
 
     func showMainWindow() {
+        UserDefaults.standard.set(true, forKey: Prefs.openMainWindowOnLaunch)
+
         if let window = mainWindow {
             NSApp.setActivationPolicy(.regular)
             NSApp.activate(ignoringOtherApps: true)
@@ -140,16 +153,54 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     @MainActor
     private func quitApp() {
+        let mainVisible = mainWindow?.isVisible == true
+        UserDefaults.standard.set(mainVisible, forKey: Prefs.openMainWindowOnLaunch)
+
         if !controller.isDemoMode {
             SMCService.shared.releaseAllFans()
         }
+        NSApp.terminate(nil)
+    }
+
+    /// 重启应用（保留当前「是否显示主窗口」偏好）
+    @MainActor
+    private func restartApp() {
+        let mainVisible = mainWindow?.isVisible == true
+        UserDefaults.standard.set(mainVisible, forKey: Prefs.openMainWindowOnLaunch)
+        UserDefaults.standard.synchronize()
+
+        if !controller.isDemoMode {
+            SMCService.shared.releaseAllFans()
+        }
+
+        let path = Bundle.main.executablePath
+            ?? CommandLine.arguments.first
+            ?? ProcessInfo.processInfo.arguments.first
+
+        guard let path, !path.isEmpty else {
+            NSApp.terminate(nil)
+            return
+        }
+
+        let task = Process()
+        task.executableURL = URL(fileURLWithPath: "/bin/bash")
+        // 稍等当前进程退出后再启动，避免单实例冲突
+        let escaped = path.replacingOccurrences(of: "'", with: "'\\''")
+        task.arguments = ["-c", "sleep 0.4; exec '\(escaped)'"]
+        try? task.run()
+
         NSApp.terminate(nil)
     }
 }
 
 extension AppDelegate: NSWindowDelegate {
     func windowWillClose(_ notification: Notification) {
-        // 关闭主窗口后回到纯菜单栏模式
+        // 关闭主窗口 → 纯菜单栏模式，并记住下次只启菜单栏
+        UserDefaults.standard.set(false, forKey: Prefs.openMainWindowOnLaunch)
         NSApp.setActivationPolicy(.accessory)
+    }
+
+    func windowDidBecomeKey(_ notification: Notification) {
+        UserDefaults.standard.set(true, forKey: Prefs.openMainWindowOnLaunch)
     }
 }

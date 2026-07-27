@@ -3,6 +3,7 @@ import SwiftUI
 struct MenuBarView: View {
     @ObservedObject var controller: FanController
     var openMainWindow: () -> Void
+    var restart: () -> Void
     var quit: () -> Void
 
     var body: some View {
@@ -18,9 +19,12 @@ struct MenuBarView: View {
                     HStack {
                         Text("转速")
                         Spacer()
-                        Text("\(Int(controller.manualPercent))%")
-                            .monospacedDigit()
-                            .foregroundStyle(.secondary)
+                        let minRPM = controller.fans.map(\.minRPM).min() ?? 1000
+                        let maxRPM = controller.fans.map(\.maxRPM).max() ?? 6000
+                        let rpm = FanInfo.rpm(fromPercent: controller.manualPercent, min: minRPM, max: maxRPM)
+                        Text("\(Int(controller.manualPercent))% · ≈\(Int(rpm)) RPM")
+                            .font(.caption.monospacedDigit())
+                            .foregroundStyle(rpm > FanInfo.highRPMWarningThreshold ? .orange : .secondary)
                     }
                     Slider(value: $controller.manualPercent, in: 0...100, step: 1)
                 }
@@ -46,19 +50,60 @@ struct MenuBarView: View {
 
             fanRows
 
+            if let err = controller.lastError, !controller.helperRunning {
+                Text(err)
+                    .font(.caption2)
+                    .foregroundStyle(.orange)
+                    .lineLimit(2)
+            }
+
             Divider()
 
-            HStack {
-                Button("打开主窗口") { openMainWindow() }
-                    .keyboardShortcut("o")
+            // 模式里已有「系统默认」，此处不再重复「系统控制」
+            HStack(spacing: 6) {
+                Button {
+                    openMainWindow()
+                } label: {
+                    Label("主窗口", systemImage: "macwindow")
+                        .frame(maxWidth: .infinity)
+                }
+                .keyboardShortcut("o")
+                .help("打开主窗口")
+
+                Button {
+                    restart()
+                } label: {
+                    Label("重启", systemImage: "arrow.clockwise")
+                        .frame(maxWidth: .infinity)
+                }
+                .help("重新启动 SwiftFan（保留菜单栏/主窗口偏好）")
+
+                Button(role: .destructive) {
+                    quit()
+                } label: {
+                    Label("退出", systemImage: "power")
+                        .frame(maxWidth: .infinity)
+                }
+                .keyboardShortcut("q")
+            }
+            .buttonStyle(.bordered)
+            .controlSize(.small)
+
+            HStack(spacing: 6) {
+                Circle()
+                    .fill(controller.helperRunning ? Color.green : Color.orange.opacity(0.7))
+                    .frame(width: 6, height: 6)
+                Text(controller.helperRunning ? "Helper 已连接" : "Helper 未运行（写入需安装）")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
                 Spacer()
-                Button("恢复系统") { controller.restoreSystemControl() }
-                Button("退出") { quit() }
-                    .keyboardShortcut("q")
+                Text(controller.dataSource)
+                    .font(.caption2)
+                    .foregroundStyle(.tertiary)
             }
         }
         .padding(12)
-        .frame(width: 280)
+        .frame(width: 300)
     }
 
     private var header: some View {
@@ -66,6 +111,7 @@ struct MenuBarView: View {
             Image(systemName: statusIcon)
                 .font(.title2)
                 .foregroundStyle(statusColor)
+                .frame(width: 28)
 
             VStack(alignment: .leading, spacing: 2) {
                 Text("SwiftFan")
@@ -73,24 +119,19 @@ struct MenuBarView: View {
                 HStack(spacing: 8) {
                     if let temp = controller.primaryTemperature {
                         Label(String(format: "%.1f°C", temp), systemImage: "thermometer.medium")
+                    } else {
+                        Text("—°C")
+                            .foregroundStyle(.secondary)
                     }
                     Text("\(Int(controller.appliedPercent))%")
                         .foregroundStyle(.secondary)
+                    Text(controller.mode.title)
+                        .foregroundStyle(.tertiary)
                 }
                 .font(.caption.monospacedDigit())
             }
 
-            Spacer()
-
-            if controller.isDemoMode {
-                Text("演示")
-                    .font(.caption2.bold())
-                    .padding(.horizontal, 6)
-                    .padding(.vertical, 2)
-                    .background(Color.orange.opacity(0.2))
-                    .foregroundStyle(.orange)
-                    .clipShape(Capsule())
-            }
+            Spacer(minLength: 0)
         }
     }
 
@@ -118,7 +159,7 @@ struct MenuBarView: View {
                         Spacer()
                         Text("\(Int(fan.currentRPM)) RPM")
                             .monospacedDigit()
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(fan.currentRPM > FanInfo.highRPMWarningThreshold ? .orange : .secondary)
                         Text("\(Int(fan.percent))%")
                             .frame(width: 36, alignment: .trailing)
                             .monospacedDigit()
@@ -142,20 +183,5 @@ struct MenuBarView: View {
         if temp >= 85 { return .red }
         if temp >= 70 { return .orange }
         return .accentColor
-    }
-}
-
-/// 菜单栏按钮标题（温度 + 百分比）
-struct MenuBarLabel: View {
-    @ObservedObject var controller: FanController
-
-    var body: some View {
-        HStack(spacing: 4) {
-            Image(systemName: "fan.fill")
-            if let temp = controller.primaryTemperature {
-                Text(String(format: "%.0f°", temp))
-                    .monospacedDigit()
-            }
-        }
     }
 }
