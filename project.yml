@@ -112,7 +112,8 @@ targets:
         PRODUCT_NAME: SwiftFanHelper
         PRODUCT_BUNDLE_IDENTIFIER: me.whynbnb.SwiftFan.helper
         PRODUCT_MODULE_NAME: SwiftFanHelper
-        SKIP_INSTALL: NO
+        # 作为依赖构建，通过 Run Script 拷入 .app；不单独归档
+        SKIP_INSTALL: YES
         HEADER_SEARCH_PATHS:
           - "$(SRCROOT)/Sources/CSMC/include"
         SWIFT_INCLUDE_PATHS:

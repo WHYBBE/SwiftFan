@@ -549,7 +549,7 @@
 				PRODUCT_MODULE_NAME = SwiftFanHelper;
 				PRODUCT_NAME = SwiftFanHelper;
 				SDKROOT = macosx;
-				SKIP_INSTALL = NO;
+				SKIP_INSTALL = YES;
 				SWIFT_INCLUDE_PATHS = (
 					"$(SRCROOT)/Sources/CSMC/include",
 				);
@@ -629,7 +629,7 @@
 				PRODUCT_MODULE_NAME = SwiftFanHelper;
 				PRODUCT_NAME = SwiftFanHelper;
 				SDKROOT = macosx;
-				SKIP_INSTALL = NO;
+				SKIP_INSTALL = YES;
 				SWIFT_INCLUDE_PATHS = (
 					"$(SRCROOT)/Sources/CSMC/include",
 				);
