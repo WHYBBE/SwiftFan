@@ -23,6 +23,7 @@
 		AA1007D7A07651FBAB8F8E0D /* HelperClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3F3EFEC50DA6F3125937144 /* HelperClient.swift */; };
 		AA41BE62202CEAFBBC7361BF /* smc_bridge.c in Sources */ = {isa = PBXBuildFile; fileRef = B35DC5CC3B4466638F9080F2 /* smc_bridge.c */; };
 		BAAD3E54718906887B66E54A /* FanInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB38739CB8ECB59E9F6D754F /* FanInfo.swift */; };
+		C186805B9C753418A799677B /* PreferencesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 520335259CCA17D648A51BF4 /* PreferencesView.swift */; };
 		D8378ADE6E2FECD13CAB0CA9 /* IOKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = FF40DC2BEF6652A367019083 /* IOKit.framework */; };
 		D8EDD74CDFF6953000701634 /* smc_bridge.h in CopyFiles */ = {isa = PBXBuildFile; fileRef = 2C6649A9D0F7E8BF416F5BD8 /* smc_bridge.h */; };
 		DBD18B5FBB086D044C5342FB /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BEC5B855BC75D140528400A /* ContentView.swift */; };
@@ -89,6 +90,7 @@
 		3B9E8083AC1C89816C1944F9 /* libCSMC.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = libCSMC.a; sourceTree = BUILT_PRODUCTS_DIR; };
 		3E34B8318B7C682058035476 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
 		4636C3FAAE31E8A8046954C5 /* FanCurve.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FanCurve.swift; sourceTree = "<group>"; };
+		520335259CCA17D648A51BF4 /* PreferencesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreferencesView.swift; sourceTree = "<group>"; };
 		52DF4D95D88A64E3E3369752 /* CurveEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CurveEditorView.swift; sourceTree = "<group>"; };
 		568F64A67D17CD91A683CCBD /* AppKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AppKit.framework; path = System/Library/Frameworks/AppKit.framework; sourceTree = SDKROOT; };
 		66A9378D89A349055DBE0645 /* StatusItemRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusItemRenderer.swift; sourceTree = "<group>"; };
@@ -210,6 +212,7 @@
 				0BEC5B855BC75D140528400A /* ContentView.swift */,
 				52DF4D95D88A64E3E3369752 /* CurveEditorView.swift */,
 				AF7C36AE2350F1DDAB220A5A /* MenuBarView.swift */,
+				520335259CCA17D648A51BF4 /* PreferencesView.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -443,6 +446,7 @@
 				BAAD3E54718906887B66E54A /* FanInfo.swift in Sources */,
 				AA1007D7A07651FBAB8F8E0D /* HelperClient.swift in Sources */,
 				A9B74085F85B7D1B2C982ECB /* MenuBarView.swift in Sources */,
+				C186805B9C753418A799677B /* PreferencesView.swift in Sources */,
 				3BF8D8D7CAE489ACA6AF1CCE /* SMCService.swift in Sources */,
 				100F5E22B77E841617BB8FF0 /* StatusItemRenderer.swift in Sources */,
 				FCBC3D5729A4541490DEBDB4 /* SwiftFanApp.swift in Sources */,
