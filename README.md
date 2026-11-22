@@ -1,118 +1,146 @@
-# SwiftFan
+<p align="center">
+  <img src="docs/images/icon.png" width="128" alt="SwiftFan icon">
+</p>
 
-基于 **Swift / SwiftUI / SPM + Xcode** 的 macOS 风扇控制工具。
+<h1 align="center">SwiftFan</h1>
 
-- 菜单栏常驻 + 主窗口双模式
-- 按温度曲线自动调节风扇转速
-- 手动转速 / 恢复系统控制
-- 温度与风扇传感器读数
+<p align="center">A lightweight fan control app for macOS, built with Swift and SwiftUI.</p>
 
-## 要求
+<p align="center">
+  <img src="https://img.shields.io/badge/Swift-5.9-F05138?logo=swift&logoColor=white" alt="Swift 5.9">
+  <img src="https://img.shields.io/badge/macOS-13%2B-000000?logo=apple&logoColor=white" alt="macOS 13+">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-2ea44f" alt="MIT License"></a>
+</p>
 
-- macOS 13+
-- Swift 5.9+
-- Xcode 15+（发布 / Archive）
-- 可选：[XcodeGen](https://github.com/yonaskolb/XcodeGen)（重新生成 `.xcodeproj`）
+<p align="center">
+  <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a>
+</p>
 
-## 双轨工程结构
+---
 
-| 用途 | 方式 |
-|------|------|
-| **快速调试** | SPM：`swift build` / `./scripts/run.sh` |
-| **发布打包** | Xcode：`SwiftFan.xcodeproj` → Archive |
+## Screenshots
 
-源码均在 `Sources/`，两边共用。Xcode 工程由根目录 `project.yml` 生成：
+<p align="center">
+  <img src="docs/images/menu-bar-en.png" width="300" alt="Menu bar panel">
+</p>
+
+<p align="center"><em>Menu bar panel — mode, live readings, and quick actions</em></p>
+
+<p align="center">
+  <img src="docs/images/main-window-en.png" width="720" alt="Main window">
+</p>
+
+<p align="center"><em>Main window — dashboard, fan curves, sensors, and diagnostics</em></p>
+
+> The interface is available in English and Simplified Chinese, and follows the system language.
+
+## Features
+
+- **Menu bar first** — always available without opening a window.
+  - Left click: quick panel. Right click: main window.
+  - Five display styles: icon only, icon + temperature, icon + RPM, icon + temperature + RPM, temperature + RPM.
+  - Optional temperature color bands (blue / green / orange / red).
+- **Temperature-based fan curves** — interpolate a target speed from the current temperature.
+  - Built-in presets: Quiet, Balanced, Performance.
+  - Curve editor with draggable points and double-click to add points.
+  - Inline warning above 3000 RPM instead of a modal dialog.
+- **Manual and system modes** — hold a fixed percentage, or release control back to macOS.
+- **Live sensors** — primary temperature, per-fan RPM, and a sensor list with color-coded values.
+- **Diagnostics page** — SMC data source, helper status, and polling information.
+- **Adaptive polling** — separate intervals for menu bar collapsed, menu bar open, and main window, each with its own reset button.
+- **Root helper** — a small LaunchDaemon writes fan speeds through a Unix socket.
+
+## Requirements
+
+- macOS 13 or later
+- Swift 5.9 or later
+- Xcode 15 or later (for release builds / Archive)
+- Optional: [XcodeGen](https://github.com/yonaskolb/XcodeGen) to regenerate the Xcode project
+
+## Getting Started
+
+### SPM (everyday development)
 
 ```bash
-./scripts/generate-xcode.sh   # 需要: brew install xcodegen
-open SwiftFan.xcodeproj
+git clone https://github.com/whynbnb/SwiftFan.git
+cd SwiftFan
+
+./scripts/run.sh               # build and launch
+./scripts/install-helper.sh    # install the root helper (needed to write fan speeds)
+./scripts/package-app.sh       # package a simple .app into dist/
 ```
 
-## SPM 启动说明
-
-SPM 的 `executableTarget` **不会**自动生成 `.app` 包。本项目因此：
-
-1. 使用 `@main` + `App` + `NSApplicationDelegateAdaptor`
-2. 在 `AppDelegate` 中手动创建 **NSStatusItem** 与 **NSWindow**
-3. 关闭主窗口后切回 `.accessory`；打开窗口时切 `.regular`
-4. 调试可用 `scripts/package-app.sh` 打简易包；正式发布用 Xcode Archive
-
-## 构建与运行
-
-### SPM（日常调试）
-
-```bash
-./scripts/run.sh
-./scripts/install-helper.sh      # 写风扇需 root Helper
-./scripts/package-app.sh         # 简易 .app → dist/
-```
+Or build manually:
 
 ```bash
 swift build -c release
 .build/release/SwiftFan
 ```
 
-### Xcode（发布）
+### Xcode (release)
 
 ```bash
-./scripts/generate-xcode.sh      # 首次或 project.yml 变更后
+./scripts/generate-xcode.sh    # first time, or after editing project.yml
 open SwiftFan.xcodeproj
 # Scheme: SwiftFan → Product → Archive
 
-# 或命令行 Archive 到 dist/
+# Or archive from the command line:
 ./scripts/archive-xcode.sh
 ```
 
-### 为什么写入需要 Helper？
+### Why is a helper required?
 
-本机实测：用户态写 `F0Md` / `F0Tg` 返回 `kIOReturnNotPrivileged`（`0xe00002c1`）。  
-iStat Menus 通过 `/Library/.../com.bjango.istatmenus.daemon`（LaunchDaemon + root）写 SMC。  
-SwiftFan 同样提供 `SwiftFanHelper`：安装后监听 `/var/run/swiftfan.sock`，主程序经 socket 下发 `SET` / `RELEASE`。
+On Apple Silicon, writing fan keys (`F0Md` / `F0Tg`) from a normal user process returns `kIOReturnNotPrivileged` (`0xe00002c1`). SwiftFan therefore ships `SwiftFanHelper`, which runs as a LaunchDaemon and listens on `/var/run/swiftfan.sock`. The app sends `SET` / `RELEASE` commands over that socket.
 
-应用内：**设置 → 写入权限 → 安装 Helper…**（会弹出系统管理员密码框）。
+Inside the app: **Settings → Write Access → Install Helper…** (macOS will ask for an administrator password).
 
-## 使用
+## Usage
 
-| 操作 | 说明 |
-|------|------|
-| 左键菜单栏图标 | 弹出快速面板 |
-| 右键菜单栏图标 | 打开主窗口 |
-| 自动曲线 | 按温度插值目标转速 % |
-| 手动 | 固定转速百分比 |
-| 系统默认 | 释放 SMC 强制控制 |
+| Action | Description |
+|--------|-------------|
+| Left click the menu bar icon | Open the quick panel |
+| Right click the menu bar icon | Open the main window |
+| Auto curve | Interpolate target fan speed from temperature |
+| Manual | Hold a fixed speed percentage |
+| System | Release the SMC override and return control to macOS |
 
-主窗口 → **曲线**：拖拽控制点编辑温度–转速曲线；双击画布添加点。
+In the main window, open **Curve** to edit the temperature-to-speed curve: drag control points, double-click the canvas to add a point, and select a point to adjust it with the sliders.
 
-## 架构
+### Presets
+
+| Name | Behavior |
+|------|----------|
+| Quiet | Speeds up only at high temperatures |
+| Balanced | Recommended default |
+| Performance | Ramps up earlier and higher |
+
+Curves can be added, edited, and removed freely; settings are stored in `UserDefaults`.
+
+## Architecture
 
 ```
 Sources/SwiftFan/
-├── SwiftFanApp.swift          # @main 入口
-├── App/AppDelegate.swift      # 菜单栏 + 主窗口
+├── SwiftFanApp.swift          # @main entry point
+├── App/AppDelegate.swift      # Menu bar, windows, main menu
 ├── Models/                    # FanCurve / FanInfo
 ├── Services/
 │   ├── SMCService.swift       # IOKit AppleSMC
-│   └── FanController.swift    # 轮询与控制逻辑
-└── Views/                     # SwiftUI 界面
+│   ├── HelperClient.swift     # Helper installation and socket client
+│   └── FanController.swift    # Polling and control logic
+└── Views/                     # SwiftUI interface
 ```
 
-## 重要限制
+The Xcode project is generated from `project.yml` and shares the same sources as the SPM package.
 
-1. **Apple Silicon**：读取温度通常可用；**写入风扇转速常被系统限制**，可能需要第三方内核扩展或无法写入。失败时界面仍可配置曲线，并提示错误。
-2. **Intel**：通过 SMC 写 `F0Md` / `F0Tg` 在多数机型可用，有时需 `sudo`。
-3. 无法连接 SMC 时自动进入 **演示模式**（模拟温度波动，便于开发 UI）。
-4. 退出应用时会尝试 `releaseAllFans()`，把控制权交还系统。
+## Important Limitations
 
-## 预设曲线
+1. **Apple Silicon** — reading temperatures usually works, but writing fan speeds may be restricted by the system. If a write fails, the UI still lets you edit curves and shows the error.
+2. **Intel** — writing `F0Md` / `F0Tg` works on most models, sometimes requiring `sudo`.
+3. When SMC is unavailable, the app falls back to **demo mode** with simulated temperatures so the UI remains usable.
+4. On quit, the app calls `releaseAllFans()` to hand control back to macOS.
 
-| 名称 | 特点 |
-|------|------|
-| 静音 | 高温才明显提速 |
-| 均衡 | 默认推荐 |
-| 性能 | 更早、更高转速 |
+## License
 
-可在主窗口自由增删改曲线，设置会写入 `UserDefaults`。
+[MIT](LICENSE) © 2026 0x574859
 
-## 许可
-
-MIT — 请自行承担硬件风险，合理设置转速上限。
+SwiftFan writes to SMC fan controls. Use it at your own risk and keep fan speeds within safe limits.
