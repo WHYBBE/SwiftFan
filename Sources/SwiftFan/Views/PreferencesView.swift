@@ -13,9 +13,6 @@ struct PreferencesView: View {
 
             menuBarTab
                 .tabItem { Label("菜单栏", systemImage: "menubar.rectangle") }
-
-            aboutTab
-                .tabItem { Label("关于", systemImage: "info.circle") }
         }
         .frame(width: 480, height: 420)
         .alert("重置为默认参数？", isPresented: $confirmReset) {
@@ -161,23 +158,6 @@ struct PreferencesView: View {
         .padding()
     }
 
-    private var aboutTab: some View {
-        Form {
-            Section {
-                LabeledContent("应用", value: "SwiftFan")
-                LabeledContent("版本", value: "1.1.0")
-                LabeledContent("标识符", value: Bundle.main.bundleIdentifier ?? "me.whynbnb.SwiftFan")
-            }
-            Section("说明") {
-                Text("读数通过用户态 AppleSMC；写入风扇转速需安装 root Helper。技术诊断请在主窗口「诊断」页查看。")
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-            }
-        }
-        .formStyle(.grouped)
-        .padding()
-    }
-
     private var menuBarPreview: String {
         let temp = controller.primaryTemperature.map { String(format: "%.0f°", $0) } ?? "—°"
         let rpm = controller.primaryFanRPM.map { String(format: "%.0f", $0) }
@@ -228,6 +208,52 @@ enum AppSettings {
     }
 }
 
+/// 关于面板（使用系统标准面板，带图标/版本/MIT/GitHub）
+enum AppAbout {
+    static let githubURL = "https://github.com/whynbnb/SwiftFan"
+
+    static func show() {
+        // 图标：有 AppIcon 时用，否则用风扇符号占位（未来补充正式图标）
+        let icon: NSImage = {
+            if let appIcon = NSImage(named: "AppIcon") { return appIcon }
+            let symbol = NSImage(systemSymbolName: "fan.fill", accessibilityDescription: "SwiftFan")
+            symbol?.size = NSSize(width: 128, height: 128)
+            return symbol ?? NSApplication.shared.applicationIconImage
+        }()
+
+        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.1"
+        let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1"
+
+        let credits = NSMutableAttributedString()
+        let para = NSMutableParagraphStyle()
+        para.alignment = .center
+        let attrs: [NSAttributedString.Key: Any] = [
+            .font: NSFont.systemFont(ofSize: NSFont.smallSystemFontSize),
+            .foregroundColor: NSColor.secondaryLabelColor,
+            .paragraphStyle: para
+        ]
+        credits.append(NSAttributedString(string: "基于 Swift / SwiftUI 的 macOS 风扇控制工具\n\n", attributes: attrs))
+        credits.append(NSAttributedString(string: "MIT License\n", attributes: attrs))
+        credits.append(NSAttributedString(
+            string: githubURL,
+            attributes: [
+                .font: NSFont.systemFont(ofSize: NSFont.smallSystemFontSize),
+                .link: URL(string: githubURL)!,
+                .paragraphStyle: para
+            ]
+        ))
+
+        NSApp.orderFrontStandardAboutPanel(options: [
+            .applicationName: "SwiftFan",
+            .applicationVersion: version,
+            .version: build,
+            .applicationIcon: icon,
+            .credits: credits
+        ])
+        NSApp.activate(ignoringOtherApps: true)
+    }
+}
+
 /// 主窗口「诊断」页 — 调试 / 权限 / SMC
 struct DiagnosticsView: View {
     @ObservedObject var controller: FanController
@@ -242,6 +268,13 @@ struct DiagnosticsView: View {
                     Label("打开设置…", systemImage: "gearshape")
                 }
                 .help("菜单栏显示、采样间隔等日常偏好")
+
+                Button {
+                    AppAbout.show()
+                } label: {
+                    Label("关于 SwiftFan", systemImage: "info.circle")
+                }
+                .help("版本、许可与项目主页")
             }
 
             Section("运行状态") {

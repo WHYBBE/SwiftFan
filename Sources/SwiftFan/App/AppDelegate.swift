@@ -25,6 +25,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSApp.setActivationPolicy(.accessory)
         setupStatusItem()
         setupPopover()
+        setupMainMenu()
         observeControllerChanges()
 
         let shouldOpenMain = UserDefaults.standard.object(forKey: Prefs.openMainWindowOnLaunch) as? Bool ?? true
@@ -33,6 +34,54 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 self?.showMainWindow()
             }
         }
+    }
+
+    /// 构建最小主菜单，提供系统「关于 SwiftFan / 设置 / 退出」
+    private func setupMainMenu() {
+        let mainMenu = NSMenu()
+
+        // App 菜单
+        let appMenuItem = NSMenuItem()
+        mainMenu.addItem(appMenuItem)
+        let appMenu = NSMenu()
+        appMenuItem.submenu = appMenu
+
+        let aboutItem = NSMenuItem(
+            title: "关于 SwiftFan",
+            action: #selector(showAboutPanel),
+            keyEquivalent: ""
+        )
+        aboutItem.target = self
+        appMenu.addItem(aboutItem)
+
+        appMenu.addItem(.separator())
+
+        let settingsItem = NSMenuItem(
+            title: "设置…",
+            action: #selector(showSettings),
+            keyEquivalent: ","
+        )
+        settingsItem.target = self
+        appMenu.addItem(settingsItem)
+
+        appMenu.addItem(.separator())
+
+        let quitItem = NSMenuItem(
+            title: "退出 SwiftFan",
+            action: #selector(NSApplication.terminate(_:)),
+            keyEquivalent: "q"
+        )
+        appMenu.addItem(quitItem)
+
+        NSApp.mainMenu = mainMenu
+    }
+
+    @objc private func showAboutPanel() {
+        AppAbout.show()
+    }
+
+    @objc private func showSettings() {
+        AppSettings.open()
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
