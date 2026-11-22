@@ -1,3 +1,5 @@
+> Made with Vibe Coding (DeepSeek V4.1 Flash 1017 / OpenCode)
+
 <p align="center">
   <img src="docs/images/icon.png" width="128" alt="SwiftFan icon">
 </p>
