@@ -19,7 +19,7 @@ struct MenuBarView: View {
                     percent: $controller.manualPercent,
                     minRPM: controller.fans.map(\.minRPM).min() ?? 1000,
                     maxRPM: controller.fans.map(\.maxRPM).max() ?? 6000,
-                    title: "转速",
+                    title: String(localized: "转速"),
                     compact: true
                 )
             }
@@ -53,39 +53,43 @@ struct MenuBarView: View {
 
             Divider()
 
-            HStack(spacing: 6) {
-                Button {
-                    openMainWindow()
-                } label: {
-                    Label("主窗口", systemImage: "macwindow")
-                        .frame(maxWidth: .infinity)
-                }
-                .keyboardShortcut("o")
-                .help("打开主窗口")
+            VStack(spacing: 6) {
+                HStack(spacing: 6) {
+                    Button {
+                        openMainWindow()
+                    } label: {
+                        Label("主窗口", systemImage: "macwindow")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .keyboardShortcut("o")
+                    .help("打开主窗口")
 
-                Button {
-                    AppSettings.open()
-                } label: {
-                    Label("设置", systemImage: "gearshape")
-                        .frame(maxWidth: .infinity)
+                    Button {
+                        AppSettings.open()
+                    } label: {
+                        Label("设置", systemImage: "gearshape")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .help("菜单栏显示、采样等偏好")
                 }
-                .help("菜单栏显示、采样等偏好")
 
-                Button {
-                    restart()
-                } label: {
-                    Label("重启", systemImage: "arrow.clockwise")
-                        .frame(maxWidth: .infinity)
-                }
-                .help("重新启动 SwiftFan")
+                HStack(spacing: 6) {
+                    Button {
+                        restart()
+                    } label: {
+                        Label("重启", systemImage: "arrow.clockwise")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .help("重新启动 SwiftFan")
 
-                Button(role: .destructive) {
-                    quit()
-                } label: {
-                    Label("退出", systemImage: "power")
-                        .frame(maxWidth: .infinity)
+                    Button(role: .destructive) {
+                        quit()
+                    } label: {
+                        Label("退出", systemImage: "power")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .keyboardShortcut("q")
                 }
-                .keyboardShortcut("q")
             }
             .buttonStyle(.bordered)
             .controlSize(.small)
@@ -94,7 +98,9 @@ struct MenuBarView: View {
                 Circle()
                     .fill(controller.helperRunning ? Color.green : Color.orange.opacity(0.7))
                     .frame(width: 6, height: 6)
-                Text(controller.helperRunning ? "Helper 已连接" : "Helper 未运行（写入需安装）")
+                Text(controller.helperRunning
+                     ? String(localized: "Helper 已连接")
+                     : String(localized: "Helper 未运行（写入需安装）"))
                     .font(.caption2)
                     .foregroundStyle(.secondary)
                 Spacer()
@@ -104,7 +110,7 @@ struct MenuBarView: View {
             }
         }
         .padding(12)
-        .frame(width: 300)
+        .frame(width: 340)
     }
 
     private var header: some View {
@@ -228,7 +234,8 @@ struct ManualSpeedSlider: View {
 
             if !compact, isHigh {
                 Label(
-                    "超过 \(Int(FanInfo.highRPMWarningThreshold)) RPM，长时间高转速可能加速风扇磨损",
+                    String(format: String(localized: "超过 %lld RPM，长时间高转速可能加速风扇磨损"),
+                           Int(FanInfo.highRPMWarningThreshold)),
                     systemImage: "exclamationmark.triangle.fill"
                 )
                 .font(.caption)

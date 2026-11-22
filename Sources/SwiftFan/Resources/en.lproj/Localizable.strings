@@ -1,0 +1,181 @@
+/* SwiftFan — English */
+
+/* App / menus */
+"关于 SwiftFan" = "About SwiftFan";
+"设置…" = "Settings…";
+"退出 SwiftFan" = "Quit SwiftFan";
+"SwiftFan 设置" = "SwiftFan Settings";
+
+/* Tabs / sidebar */
+"概览" = "Overview";
+"曲线" = "Curves";
+"传感器" = "Sensors";
+"诊断" = "Diagnostics";
+"设置" = "Settings";
+"通用" = "General";
+"菜单栏" = "Menu Bar";
+"打开设置（菜单栏、采样等）" = "Open settings (menu bar, polling, etc.)";
+
+/* Dashboard */
+"数据源: %@" = "Source: %@";
+"Helper 已就绪" = "Helper ready";
+"Helper 未安装" = "Helper not installed";
+"温度" = "Temperature";
+"目标转速" = "Target Speed";
+"模式" = "Mode";
+"控制" = "Control";
+"手动转速" = "Manual Speed";
+"风扇曲线" = "Fan Curve";
+"已交还系统控制风扇。切换到「自动曲线」或「手动」后重新接管。" = "Fan control has been returned to the system. Switch to “Auto Curve” or “Manual” to take over.";
+"风扇" = "Fans";
+"未检测到风扇" = "No fans detected";
+"请确认本机支持 SMC 风扇读数" = "Make sure this Mac exposes SMC fan readings";
+"当前曲线预览" = "Current Curve Preview";
+"手动" = "Manual";
+"目标 %lld RPM (%lld%%)" = "Target %lld RPM (%lld%%)";
+"最高" = "Hottest";
+"平均" = "Average";
+"主温度" = "Primary Temp";
+"用于曲线控制" = "Used for curve control";
+"%lld 个传感器" = "%lld sensors";
+"未检测到" = "Not detected";
+"排序" = "Sort";
+"按温度" = "By Temperature";
+"按名称" = "By Name";
+"全部折叠" = "Collapse All";
+"全部展开" = "Expand All";
+"暂无传感器数据" = "No sensor data";
+"请确认 SMC 已连接，或到设置查看诊断信息" = "Make sure SMC is connected, or check Diagnostics for details";
+"均温 %.1f° · %.0f–%.0f°" = "Avg %.1f° · %.0f–%.0f°";
+"强制" = "Forced";
+"目标 %lld · %lld%%" = "Target %lld · %lld%%";
+
+/* Menu bar panel */
+"转速" = "Speed";
+"主窗口" = "Main Window";
+"打开主窗口" = "Open the main window";
+"菜单栏显示、采样等偏好" = "Menu bar display, polling, and other preferences";
+"重启" = "Restart";
+"重新启动 SwiftFan" = "Restart SwiftFan";
+"退出" = "Quit";
+"Helper 已连接" = "Helper connected";
+"Helper 未运行（写入需安装）" = "Helper not running (install to write)";
+"超过 %lld RPM，长时间高转速可能加速风扇磨损" = "Above %lld RPM, sustained high speeds may accelerate fan wear";
+
+/* Models */
+"内存" = "Memory";
+"存储" = "Storage";
+"机身 / 皮肤" = "Chassis / Skin";
+"环境" = "Ambient";
+"电源 / 电池" = "Power / Battery";
+"其他" = "Other";
+"自动曲线" = "Auto Curve";
+"系统默认" = "System";
+"仅图标" = "Icon Only";
+"图标 + 温度" = "Icon + Temp";
+"图标 + 转速" = "Icon + RPM";
+"图标 + 温度 + 转速" = "Icon + Temp + RPM";
+"温度 + 转速" = "Temp + RPM";
+"低温" = "Cool";
+"正常" = "Normal";
+"偏高" = "Warm";
+"过热" = "Hot";
+"静音" = "Quiet";
+"均衡" = "Balanced";
+"性能" = "Performance";
+
+/* Curve editor */
+"曲线名称" = "Curve Name";
+"新建" = "New";
+"新建曲线" = "New curve";
+"删除" = "Delete";
+"删除当前曲线" = "Delete the current curve";
+"曲线含超过 %lld RPM 的点 · 最高约 %lld RPM，长时间高转速会增加磨损与噪音" = "Curve has points above %lld RPM · peaks at about %lld RPM; sustained high speeds increase wear and noise";
+"添加点" = "Add Point";
+"当前 %.1f°C → %lld%% (≈%lld RPM)" = "Now %.1f°C → %lld%% (≈%lld RPM)";
+"编辑控制点" = "Edit Control Points";
+"控制点" = "Control Point";
+"点 %d · %.0f°C · %d%% · ≈%d RPM" = "Point %d · %.0f°C · %d%% · ≈%d RPM";
+"转速 %" = "Speed %";
+"删除点" = "Delete Point";
+"暂无控制点，请点击「添加点」" = "No control points yet. Click “Add Point”.";
+"温度 °C" = "Temperature °C";
+
+/* Preferences */
+"重置为默认参数？" = "Reset to Defaults?";
+"取消" = "Cancel";
+"重置" = "Reset";
+"将恢复刷新间隔、菜单栏显示、控制模式与风扇曲线预设。此操作不可撤销。" = "This restores polling intervals, menu bar display, control mode, and fan curve presets. This cannot be undone.";
+"将恢复刷新间隔、菜单栏显示、控制模式与风扇曲线预设。" = "This restores polling intervals, menu bar display, control mode, and fan curve presets.";
+"菜单栏收起" = "Menu Bar Collapsed";
+"仅状态栏图标时 · 默认 8 秒" = "Icon only · default 8 s";
+"菜单栏展开" = "Menu Bar Open";
+"弹出面板打开时 · 默认 2 秒" = "Popover open · default 2 s";
+"主界面打开时 · 默认 1 秒" = "Main window open · default 1 s";
+"当前生效：%@ · %.0f 秒" = "Active: %@ · %.0f s";
+"刷新间隔" = "Polling Interval";
+"主窗口优先于菜单栏面板；均未打开时使用「菜单栏收起」间隔，以降低后台占用。" = "Main window takes priority over the menu bar panel. When neither is open, the collapsed interval is used to reduce background load.";
+"风扇控制" = "Fan Control";
+"恢复系统风扇控制" = "Return Control to System";
+"过高的持续转速会增加噪音与功耗；过低可能导致过热降频。请根据机型合理设置曲线。" = "Sustained high speeds increase noise and power draw; speeds that are too low may cause thermal throttling. Tune the curve for your Mac.";
+"重置为默认参数…" = "Reset to Defaults…";
+"包括刷新间隔、菜单栏显示、控制模式与全部风扇曲线。" = "Includes polling intervals, menu bar display, control mode, and all fan curves.";
+"%lld 秒" = "%lld s";
+"恢复默认 %lld 秒" = "Restore default of %lld s";
+"显示模式" = "Display Mode";
+"彩色温度" = "Color Temperature";
+"启用彩色温度显示" = "Enable color temperature display";
+"预览：[风扇图标]%@" = "Preview: [fan icon]%@";
+"预览：[图标] %@%@" = "Preview: [icon] %@%@";
+"预览：[图标] %@" = "Preview: [icon] %@";
+"预览：[图标] %@ %@%@" = "Preview: [icon] %@ %@%@";
+"预览：%@ %@%@" = "Preview: %@ %@%@";
+"%@：%@" = "%@: %@";
+"基于 Swift / SwiftUI 的 macOS 风扇控制工具" = "A macOS fan control utility built with Swift and SwiftUI";
+"快捷" = "Shortcuts";
+"打开设置…" = "Open Settings…";
+"菜单栏显示、采样间隔等日常偏好" = "Menu bar display, polling interval, and other everyday preferences";
+"版本、许可与项目主页" = "Version, license, and project homepage";
+"运行状态" = "Status";
+"平台" = "Platform";
+"数据源" = "Source";
+"刷新" = "Polling";
+"已连接" = "Connected";
+"不可用" = "Unavailable";
+"运行中" = "Running";
+"未运行" = "Not running";
+"立即刷新传感器" = "Refresh Sensors Now";
+"写入权限 (Helper)" = "Write Access (Helper)";
+"Apple Silicon 上写入 F0Md/F0Tg 需要 root，与 iStat Menus 的 privileged daemon 相同。安装后即可用曲线/手动控速。" = "Writing F0Md/F0Tg on Apple Silicon requires root, just like iStat Menus' privileged daemon. Install it to use curves and manual control.";
+"安装 Helper…" = "Install Helper…";
+"卸载 Helper" = "Uninstall Helper";
+"检测" = "Check";
+"SMC 诊断" = "SMC Diagnostics";
+"重新探测" = "Probe Again";
+"暂无" = "None";
+"未知" = "Unknown";
+
+/* Services */
+"无数据" = "No data";
+"系统热状态估算" = "System thermal estimate";
+"热状态估算" = "Thermal estimate";
+"%@+热状态" = "%@ + thermal";
+"SMC 已连接但未读到温度 key，已用热状态估算" = "SMC connected but no temperature keys were found; using thermal estimate";
+"SMC 不可用，已用热状态估算" = "SMC unavailable; using thermal estimate";
+"SMC 已连接但无风扇/温度数据（见设置中的诊断）" = "SMC connected but no fan or temperature data (see Diagnostics in Settings)";
+"无法连接 AppleSMC" = "Cannot connect to AppleSMC";
+"自定义 %lld" = "Custom %lld";
+"Helper 写入失败：%@" = "Helper write failed: %@";
+"风扇写入需要 root Helper（与 iStat 相同）。请到「设置」安装 Helper。" = "Writing fan speeds requires the root Helper (same as iStat). Install it in Settings.";
+"未找到 SwiftFanHelper，请先执行：swift build -c release" = "SwiftFanHelper not found. Run swift build -c release first.";
+"SMC 已连接 (struct %dB)" = "SMC connected (struct %dB)";
+"IOServiceOpen 失败: %d" = "IOServiceOpen failed: %d";
+"需要安装 Helper（root）：%@" = "Helper (root) required: %@";
+"找不到 helper 二进制：%@\n请先 swift build -c release" = "Helper binary not found: %@\nRun swift build -c release first";
+"无法写临时 plist: %@" = "Could not write temporary plist: %@";
+"无法写安装脚本: %@" = "Could not write install script: %@";
+"无法创建 AppleScript" = "Could not create AppleScript";
+"Helper 已安装并运行" = "Helper is installed and running";
+"Helper 已运行" = "Helper is running";
+"已安装但尚未响应，请稍后重试或查看 /var/log/me.whynbnb.SwiftFan.helper.err.log" = "Installed but not responding yet. Try again shortly or check /var/log/me.whynbnb.SwiftFan.helper.err.log";
+"Helper 已卸载" = "Helper uninstalled";

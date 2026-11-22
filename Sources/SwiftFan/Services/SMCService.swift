@@ -29,10 +29,10 @@ final class SMCService {
         if kr == KERN_SUCCESS {
             connection = conn
             isOpen = true
-            lastStatus = "SMC 已连接 (struct \(structSize)B)"
+            lastStatus = String(format: String(localized: "SMC 已连接 (struct %dB)"), structSize)
             return true
         }
-        lastStatus = "IOServiceOpen 失败: \(kr)"
+        lastStatus = String(format: String(localized: "IOServiceOpen 失败: %d"), kr)
         isOpen = false
         return false
     }
@@ -135,7 +135,7 @@ final class SMCService {
             ok = writeFloat(key, value: Float(rpm)) || writeFPE2(key, value: Float(rpm))
         }
         if !ok && !HelperClient.isRunning {
-            lastWriteStatus = "需要安装 Helper（root）：\(lastWriteStatus)"
+            lastWriteStatus = String(format: String(localized: "需要安装 Helper（root）：%@"), lastWriteStatus)
         }
         return ok
     }

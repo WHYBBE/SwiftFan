@@ -208,13 +208,15 @@ final class FanController: ObservableObject {
 
         var nextFans: [FanInfo] = []
         var nextSensors: [TemperatureSensor] = []
-        var source = "无数据"
+        var source = String(localized: "无数据")
+        var hasSMCData = false
 
         if smcAvailable {
             nextFans = smc.readFans()
             nextSensors = smc.readTemperatures()
             if !nextFans.isEmpty || !nextSensors.isEmpty {
                 source = "AppleSMC"
+                hasSMCData = true
                 isDemoMode = false
                 lastError = nil
             }
@@ -227,27 +229,29 @@ final class FanController: ObservableObject {
                     TemperatureSensor(
                         id: "thermal",
                         key: "THER",
-                        name: "系统热状态估算",
+                        name: String(localized: "系统热状态估算"),
                         celsius: approx
                     )
                 ]
-                source = source == "无数据" ? "热状态估算" : source + "+热状态"
+                source = hasSMCData
+                    ? String(format: String(localized: "%@+热状态"), source)
+                    : String(localized: "热状态估算")
                 lastError = smcAvailable
-                    ? "SMC 已连接但未读到温度 key，已用热状态估算"
-                    : "SMC 不可用，已用热状态估算"
+                    ? String(localized: "SMC 已连接但未读到温度 key，已用热状态估算")
+                    : String(localized: "SMC 不可用，已用热状态估算")
             }
         }
 
         // 仍无风扇时不强制 demo，展示真实空状态 + 诊断
         if nextFans.isEmpty && nextSensors.isEmpty {
             isDemoMode = false
-            dataSource = "无数据"
+            dataSource = String(localized: "无数据")
             fans = []
             sensors = []
             primaryTemperature = nil
             lastError = smcAvailable
-                ? "SMC 已连接但无风扇/温度数据（见设置中的诊断）"
-                : "无法连接 AppleSMC"
+                ? String(localized: "SMC 已连接但无风扇/温度数据（见设置中的诊断）")
+                : String(localized: "无法连接 AppleSMC")
             applyControl()
             return
         }
@@ -282,7 +286,7 @@ final class FanController: ObservableObject {
     }
 
     func addCurve() {
-        let curve = FanCurve(name: "自定义 \(curves.count + 1)")
+        let curve = FanCurve(name: String(format: String(localized: "自定义 %lld"), curves.count + 1))
         curves.append(curve)
         selectedCurveID = curve.id
     }
@@ -356,9 +360,9 @@ final class FanController: ObservableObject {
         if anyAttempt && !anySuccess {
             writeDenied = true
             if helperRunning {
-                lastError = "Helper 写入失败：\(smc.lastWriteStatus)"
+                lastError = String(format: String(localized: "Helper 写入失败：%@"), smc.lastWriteStatus)
             } else {
-                lastError = "风扇写入需要 root Helper（与 iStat 相同）。请到「设置」安装 Helper。"
+                lastError = String(localized: "风扇写入需要 root Helper（与 iStat 相同）。请到「设置」安装 Helper。")
             }
         } else if anySuccess {
             writeDenied = false
@@ -373,7 +377,7 @@ final class FanController: ObservableObject {
 
     func installHelper() -> String {
         guard let url = HelperClient.resolveHelperBinary() else {
-            let msg = "未找到 SwiftFanHelper，请先执行：swift build -c release"
+            let msg = String(localized: "未找到 SwiftFanHelper，请先执行：swift build -c release")
             lastError = msg
             return msg
         }
@@ -465,7 +469,12 @@ final class FanController: ObservableObject {
         if let data = defaults.data(forKey: Keys.curves),
            let decoded = try? JSONDecoder().decode([FanCurve].self, from: data),
            !decoded.isEmpty {
-            curves = decoded
+            // 预设名称随界面语言本地化（中英文之间可来回迁移）
+            curves = decoded.map { curve in
+                var migrated = curve
+                migrated.name = Self.localizedCurveName(curve.name)
+                return migrated
+            }
         }
 
         if let idString = defaults.string(forKey: Keys.curveID),
@@ -501,6 +510,19 @@ final class FanController: ObservableObject {
             menuBarDisplayMode = display
         }
         menuBarColorTemperature = defaults.bool(forKey: Keys.menuBarColorTemp)
+    }
+
+    /// 预设曲线名称的中英双向迁移
+    private static func localizedCurveName(_ name: String) -> String {
+        let presets: [(zh: String, en: String)] = [
+            ("静音", "Quiet"),
+            ("均衡", "Balanced"),
+            ("性能", "Performance")
+        ]
+        for preset in presets where name == preset.zh || name == preset.en {
+            return NSLocalizedString(preset.zh, comment: "")
+        }
+        return name
     }
 
     private func persistSettings() {

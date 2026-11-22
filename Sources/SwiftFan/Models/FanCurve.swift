@@ -40,7 +40,7 @@ struct FanCurve: Identifiable, Codable, Equatable {
     ]
 
     static let quiet = FanCurve(
-        name: "静音",
+        name: String(localized: "静音"),
         points: [
             CurvePoint(temperature: 45, rpmPercent: 15),
             CurvePoint(temperature: 55, rpmPercent: 25),
@@ -53,12 +53,12 @@ struct FanCurve: Identifiable, Codable, Equatable {
     )
 
     static let balanced = FanCurve(
-        name: "均衡",
+        name: String(localized: "均衡"),
         points: defaultPoints
     )
 
     static let performance = FanCurve(
-        name: "性能",
+        name: String(localized: "性能"),
         points: [
             CurvePoint(temperature: 35, rpmPercent: 35),
             CurvePoint(temperature: 45, rpmPercent: 50),

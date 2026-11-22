@@ -69,7 +69,7 @@ enum HelperClient {
     static func installHelper(from helperBinaryURL: URL) -> (Bool, String) {
         let src = helperBinaryURL.path
         guard FileManager.default.fileExists(atPath: src) else {
-            return (false, "找不到 helper 二进制：\(src)\n请先 swift build -c release")
+            return (false, String(format: String(localized: "找不到 helper 二进制：%@\n请先 swift build -c release"), src))
         }
 
         let plist = """
@@ -100,7 +100,7 @@ enum HelperClient {
         do {
             try plist.write(to: tmpPlist, atomically: true, encoding: .utf8)
         } catch {
-            return (false, "无法写临时 plist: \(error.localizedDescription)")
+            return (false, String(format: String(localized: "无法写临时 plist: %@"), error.localizedDescription))
         }
 
         // shell 脚本：复制 binary + plist，bootstrap launchd
@@ -124,7 +124,7 @@ enum HelperClient {
             try script.write(to: tmpSh, atomically: true, encoding: .utf8)
             try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: tmpSh.path)
         } catch {
-            return (false, "无法写安装脚本: \(error.localizedDescription)")
+            return (false, String(format: String(localized: "无法写安装脚本: %@"), error.localizedDescription))
         }
 
         let appleScript = """
@@ -140,15 +140,17 @@ enum HelperClient {
             }
             _ = result
         } else {
-            return (false, "无法创建 AppleScript")
+            return (false, String(localized: "无法创建 AppleScript"))
         }
 
         // 等待 socket 就绪
         for _ in 0..<20 {
-            if isRunning { return (true, "Helper 已安装并运行") }
+            if isRunning { return (true, String(localized: "Helper 已安装并运行")) }
             Thread.sleep(forTimeInterval: 0.15)
         }
-        return (isInstalled, isRunning ? "Helper 已运行" : "已安装但尚未响应，请稍后重试或查看 /var/log/me.whynbnb.SwiftFan.helper.err.log")
+        return (isInstalled, isRunning
+                ? String(localized: "Helper 已运行")
+                : String(localized: "已安装但尚未响应，请稍后重试或查看 /var/log/me.whynbnb.SwiftFan.helper.err.log"))
     }
 
     static func uninstallHelper() -> (Bool, String) {
@@ -172,7 +174,7 @@ enum HelperClient {
                 return (false, error[NSAppleScript.errorMessage] as? String ?? "\(error)")
             }
         }
-        return (true, "Helper 已卸载")
+        return (true, String(localized: "Helper 已卸载"))
     }
 
     /// 定位同目录 / build 产物中的 helper

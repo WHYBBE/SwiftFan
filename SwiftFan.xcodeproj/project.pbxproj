@@ -14,6 +14,7 @@
 		31550805650AA23F4B84E968 /* libCSMC.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 3B9E8083AC1C89816C1944F9 /* libCSMC.a */; };
 		3BF8D8D7CAE489ACA6AF1CCE /* SMCService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9B2FFE0B6801850C3B1E7D2 /* SMCService.swift */; };
 		41B5C19F38E2B851A8C259C7 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9239A961D964C4B99A2C059F /* AppDelegate.swift */; };
+		461B86CABEF25FED48249756 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = 080401630A21D9A47FCE2A4C /* Localizable.strings */; };
 		6F242A30FC6DB167ED383EC1 /* IOKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = FF40DC2BEF6652A367019083 /* IOKit.framework */; };
 		86789AF63E32A504A101D7FC /* module.modulemap in CopyFiles */ = {isa = PBXBuildFile; fileRef = 282E23892DDC1AECE82F1AE7 /* module.modulemap */; };
 		961B249B5059DDEAC33A0DC6 /* AppKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 568F64A67D17CD91A683CCBD /* AppKit.framework */; };
@@ -83,6 +84,7 @@
 
 /* Begin PBXFileReference section */
 		0BEC5B855BC75D140528400A /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		1CBA988EC29EBF8B35E9A07B /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/Localizable.strings"; sourceTree = "<group>"; };
 		2385E0851867D918BFFF7D7F /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		282E23892DDC1AECE82F1AE7 /* module.modulemap */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.module-map"; path = module.modulemap; sourceTree = "<group>"; };
 		2A7893243D7B10595B1AA123 /* FanController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FanController.swift; sourceTree = "<group>"; };
@@ -95,6 +97,7 @@
 		520335259CCA17D648A51BF4 /* PreferencesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreferencesView.swift; sourceTree = "<group>"; };
 		52DF4D95D88A64E3E3369752 /* CurveEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CurveEditorView.swift; sourceTree = "<group>"; };
 		568F64A67D17CD91A683CCBD /* AppKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AppKit.framework; path = System/Library/Frameworks/AppKit.framework; sourceTree = SDKROOT; };
+		59FF923DAD80B062EE93F677 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
 		66A9378D89A349055DBE0645 /* StatusItemRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusItemRenderer.swift; sourceTree = "<group>"; };
 		77ECD59F168F1E5C60A49591 /* SwiftFan.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SwiftFan.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		9239A961D964C4B99A2C059F /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
@@ -145,6 +148,7 @@
 		1E881BEE34D6D25A35E92FD4 /* Resources */ = {
 			isa = PBXGroup;
 			children = (
+				080401630A21D9A47FCE2A4C /* Localizable.strings */,
 				2385E0851867D918BFFF7D7F /* Assets.xcassets */,
 			);
 			path = Resources;
@@ -382,11 +386,12 @@
 				};
 			};
 			buildConfigurationList = 3CFD24377EC4A0B3FC648578 /* Build configuration list for PBXProject "SwiftFan" */;
-			developmentRegion = en;
+			developmentRegion = "zh-Hans";
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				Base,
 				en,
+				"zh-Hans",
 			);
 			mainGroup = E1CAD2640D56BE0C4C682890;
 			minimizedProjectReferenceProxies = 1;
@@ -409,6 +414,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				E84FC3FB89D5028DD058D710 /* Assets.xcassets in Resources */,
+				461B86CABEF25FED48249756 /* Localizable.strings in Resources */,
 				FAEFE56BBD81FA635677BFD9 /* SwiftFanHelper in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -505,6 +511,18 @@
 			targetProxy = 85D1DBA3CA9CFA88CB863F3B /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
+
+/* Begin PBXVariantGroup section */
+		080401630A21D9A47FCE2A4C /* Localizable.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				59FF923DAD80B062EE93F677 /* en */,
+				1CBA988EC29EBF8B35E9A07B /* zh-Hans */,
+			);
+			name = Localizable.strings;
+			sourceTree = "<group>";
+		};
+/* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
 		03BE46B0E459CD3E94EA8AB0 /* Release */ = {

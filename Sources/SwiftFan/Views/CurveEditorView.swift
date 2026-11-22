@@ -87,7 +87,9 @@ struct CurveEditorView: View {
                 HStack(spacing: 6) {
                     Image(systemName: "exclamationmark.triangle.fill")
                         .font(.caption)
-                    Text("曲线含超过 \(Int(FanInfo.highRPMWarningThreshold)) RPM 的点 · 最高约 \(Int(maxCurveRPM)) RPM，长时间高转速会增加磨损与噪音")
+                    Text(String(format: String(localized: "曲线含超过 %lld RPM 的点 · 最高约 %lld RPM，长时间高转速会增加磨损与噪音"),
+                                Int(FanInfo.highRPMWarningThreshold),
+                                Int(maxCurveRPM)))
                         .font(.caption)
                         .lineLimit(2)
                     Spacer(minLength: 0)
@@ -134,7 +136,8 @@ struct CurveEditorView: View {
                 if let temp = controller.primaryTemperature {
                     let p = editingCurve.rpmPercent(for: temp)
                     let rpm = FanInfo.rpm(fromPercent: p, min: fanMinRPM, max: fanMaxRPM)
-                    Text("当前 \(String(format: "%.1f", temp))°C → \(Int(p))% (≈\(Int(rpm)) RPM)")
+                    Text(String(format: String(localized: "当前 %.1f°C → %lld%% (≈%lld RPM)"),
+                                temp, Int(p), Int(rpm)))
                         .font(.callout.monospacedDigit())
                         .foregroundStyle(rpm > FanInfo.highRPMWarningThreshold ? .orange : .secondary)
                 }
@@ -180,7 +183,7 @@ struct CurveEditorView: View {
                 )) {
                     ForEach(Array(sortedPoints.enumerated()), id: \.element.id) { offset, point in
                         let rpm = FanInfo.rpm(fromPercent: point.rpmPercent, min: fanMinRPM, max: fanMaxRPM)
-                        Text(String(format: "点 %d · %.0f°C · %d%% · ≈%d RPM",
+                        Text(String(format: String(localized: "点 %d · %.0f°C · %d%% · ≈%d RPM"),
                                     offset + 1,
                                     point.temperature,
                                     Int(point.rpmPercent),

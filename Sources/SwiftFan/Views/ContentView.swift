@@ -14,10 +14,10 @@ struct ContentView: View {
 
         var title: String {
             switch self {
-            case .dashboard: return "概览"
-            case .curve: return "曲线"
-            case .sensors: return "传感器"
-            case .diagnostics: return "诊断"
+            case .dashboard: return String(localized: "概览")
+            case .curve: return String(localized: "曲线")
+            case .sensors: return String(localized: "传感器")
+            case .diagnostics: return String(localized: "诊断")
             }
         }
 
@@ -85,12 +85,14 @@ struct ContentView: View {
             .font(.caption)
             .foregroundStyle(.secondary)
 
-            Text("数据源: \(controller.dataSource)")
+            Text(String(format: String(localized: "数据源: %@"), controller.dataSource))
                 .font(.caption2)
                 .foregroundStyle(.secondary)
 
             Label(
-                controller.helperRunning ? "Helper 已就绪" : "Helper 未安装",
+                controller.helperRunning
+                    ? String(localized: "Helper 已就绪")
+                    : String(localized: "Helper 未安装"),
                 systemImage: controller.helperRunning ? "checkmark.shield.fill" : "lock.shield"
             )
             .font(.caption2)
@@ -127,19 +129,19 @@ struct DashboardView: View {
             VStack(alignment: .leading, spacing: 20) {
                 HStack(spacing: 16) {
                     MetricCard(
-                        title: "温度",
+                        title: String(localized: "温度"),
                         value: controller.primaryTemperature.map { String(format: "%.1f°C", $0) } ?? "--",
                         icon: "thermometer.medium",
                         tint: tempColor
                     )
                     MetricCard(
-                        title: "目标转速",
+                        title: String(localized: "目标转速"),
                         value: "\(Int(controller.appliedPercent))%",
                         icon: "fan.fill",
                         tint: .accentColor
                     )
                     MetricCard(
-                        title: "模式",
+                        title: String(localized: "模式"),
                         value: controller.mode.title,
                         icon: "switch.2",
                         tint: .purple
@@ -160,7 +162,7 @@ struct DashboardView: View {
                                 percent: $controller.manualPercent,
                                 minRPM: controller.fans.map(\.minRPM).min() ?? 1000,
                                 maxRPM: controller.fans.map(\.maxRPM).max() ?? 6000,
-                                title: "手动转速",
+                                title: String(localized: "手动转速"),
                                 compact: false
                             )
                         }
@@ -289,7 +291,7 @@ struct FanRow: View {
             HStack {
                 Text("Min \(Int(fan.minRPM))")
                 Spacer()
-                Text("目标 \(Int(fan.targetRPM)) RPM (\(Int(fan.percent))%)")
+                Text(String(format: String(localized: "目标 %lld RPM (%lld%%)"), Int(fan.targetRPM), Int(fan.percent)))
                 Spacer()
                 Text("Max \(Int(fan.maxRPM))")
             }
@@ -361,30 +363,30 @@ struct SensorsView: View {
     private var summaryHeader: some View {
         HStack(spacing: 12) {
             SensorSummaryCard(
-                title: "主温度",
+                title: String(localized: "主温度"),
                 value: controller.primaryTemperature.map { String(format: "%.1f°", $0) } ?? "--",
-                subtitle: "用于曲线控制",
+                subtitle: String(localized: "用于曲线控制"),
                 icon: "scope",
                 tint: color(for: controller.primaryTemperature ?? 0)
             )
             SensorSummaryCard(
-                title: "最高",
+                title: String(localized: "最高"),
                 value: hottest.map { String(format: "%.1f°", $0.celsius) } ?? "--",
                 subtitle: hottest?.name ?? "—",
                 icon: "flame.fill",
                 tint: color(for: hottest?.celsius ?? 0)
             )
             SensorSummaryCard(
-                title: "平均",
+                title: String(localized: "平均"),
                 value: averageTemp.map { String(format: "%.1f°", $0) } ?? "--",
-                subtitle: "\(controller.sensors.count) 个传感器",
+                subtitle: String(format: String(localized: "%lld 个传感器"), controller.sensors.count),
                 icon: "chart.bar.fill",
                 tint: .accentColor
             )
             SensorSummaryCard(
-                title: "风扇",
+                title: String(localized: "风扇"),
                 value: controller.fans.isEmpty ? "--" : "\(controller.fans.count)",
-                subtitle: controller.fans.first.map { "\(Int($0.currentRPM)) RPM" } ?? "未检测到",
+                subtitle: controller.fans.first.map { "\(Int($0.currentRPM)) RPM" } ?? String(localized: "未检测到"),
                 icon: "fan.fill",
                 tint: .cyan
             )
@@ -403,7 +405,9 @@ struct SensorsView: View {
             .pickerStyle(.segmented)
             .frame(width: 180)
 
-            Button(expandedCategories.count == SensorCategory.allCases.count ? "全部折叠" : "全部展开") {
+            Button(expandedCategories.count == SensorCategory.allCases.count
+                   ? String(localized: "全部折叠")
+                   : String(localized: "全部展开")) {
                 if expandedCategories.count == SensorCategory.allCases.count {
                     expandedCategories.removeAll()
                 } else {
@@ -434,7 +438,7 @@ struct SensorsView: View {
 
     private var fansSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            sectionHeader(title: "风扇", icon: "fan.fill", count: controller.fans.count, trailing: nil)
+            sectionHeader(title: String(localized: "风扇"), icon: "fan.fill", count: controller.fans.count, trailing: nil)
             VStack(spacing: 8) {
                 ForEach(controller.fans) { fan in
                     SensorFanCard(fan: fan)
@@ -493,7 +497,7 @@ struct SensorsView: View {
                         }
 
                         if expanded {
-                            Text(String(format: "均温 %.1f° · %.0f–%.0f°", avgTemp, minTemp, maxTemp))
+                            Text(String(format: String(localized: "均温 %.1f° · %.0f–%.0f°"), avgTemp, minTemp, maxTemp))
                                 .font(.caption2)
                                 .foregroundStyle(.secondary)
                         } else {
@@ -698,7 +702,7 @@ private struct SensorFanCard: View {
             HStack {
                 Text("Min \(Int(fan.minRPM))")
                 Spacer()
-                Text("目标 \(Int(fan.targetRPM)) · \(Int(fan.percent))%")
+                Text(String(format: String(localized: "目标 %lld · %lld%%"), Int(fan.targetRPM), Int(fan.percent)))
                 Spacer()
                 Text("Max \(Int(fan.maxRPM))")
             }

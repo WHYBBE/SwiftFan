@@ -47,7 +47,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         appMenuItem.submenu = appMenu
 
         let aboutItem = NSMenuItem(
-            title: "关于 SwiftFan",
+            title: String(localized: "关于 SwiftFan"),
             action: #selector(showAboutPanel),
             keyEquivalent: ""
         )
@@ -57,7 +57,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         appMenu.addItem(.separator())
 
         let settingsItem = NSMenuItem(
-            title: "设置…",
+            title: String(localized: "设置…"),
             action: #selector(showSettings),
             keyEquivalent: ","
         )
@@ -67,7 +67,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         appMenu.addItem(.separator())
 
         let quitItem = NSMenuItem(
-            title: "退出 SwiftFan",
+            title: String(localized: "退出 SwiftFan"),
             action: #selector(NSApplication.terminate(_:)),
             keyEquivalent: "q"
         )
@@ -195,7 +195,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             defer: false
         )
         window.contentViewController = hosting
-        window.title = "SwiftFan 设置"
+        window.title = String(localized: "SwiftFan 设置")
         window.isReleasedWhenClosed = false
         window.center()
         window.setFrameAutosaveName("SwiftFanSettingsWindow")
@@ -213,7 +213,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let popover = NSPopover()
         popover.behavior = .transient
         popover.animates = true
-        popover.contentSize = NSSize(width: 300, height: 360)
+        popover.contentSize = NSSize(width: 340, height: 380)
         popover.delegate = self
         popover.contentViewController = NSHostingController(
             rootView: MenuBarView(

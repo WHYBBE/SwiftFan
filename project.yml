@@ -5,7 +5,7 @@ options:
     macOS: "13.0"
   createIntermediateGroups: true
   groupSortPosition: top
-  developmentLanguage: en
+  developmentLanguage: zh-Hans
 settings:
   base:
     SWIFT_VERSION: "5.9"

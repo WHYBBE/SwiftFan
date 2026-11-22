@@ -59,6 +59,8 @@ cat > "$CONTENTS/Info.plist" <<'PLIST'
 	<string>me.whynbnb.SwiftFan</string>
 	<key>CFBundleName</key>
 	<string>SwiftFan</string>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>zh-Hans</string>
 	<key>CFBundleDisplayName</key>
 	<string>SwiftFan</string>
 	<key>CFBundleVersion</key>
@@ -89,6 +91,13 @@ PLIST
 
 # PkgInfo
 echo -n "APPL????" > "$CONTENTS/PkgInfo"
+
+# 本地化：Bundle.main 需要 lproj 位于 Contents/Resources
+for LANG in en zh-Hans; do
+  if [[ -d "$ROOT/Sources/SwiftFan/Resources/$LANG.lproj" ]]; then
+    cp -R "$ROOT/Sources/SwiftFan/Resources/$LANG.lproj" "$RESOURCES/"
+  fi
+done
 
 echo "✓ Created $APP_DIR"
 echo "  open \"$APP_DIR\""

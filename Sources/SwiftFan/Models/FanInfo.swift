@@ -52,12 +52,12 @@ enum SensorCategory: String, CaseIterable, Identifiable, Comparable {
         switch self {
         case .cpu: return "CPU / SoC"
         case .gpu: return "GPU"
-        case .memory: return "内存"
-        case .storage: return "存储"
-        case .skin: return "机身 / 皮肤"
-        case .ambient: return "环境"
-        case .power: return "电源 / 电池"
-        case .other: return "其他"
+        case .memory: return String(localized: "内存")
+        case .storage: return String(localized: "存储")
+        case .skin: return String(localized: "机身 / 皮肤")
+        case .ambient: return String(localized: "环境")
+        case .power: return String(localized: "电源 / 电池")
+        case .other: return String(localized: "其他")
         }
     }
 
@@ -128,9 +128,9 @@ enum ControlMode: String, Codable, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .auto: return "自动曲线"
-        case .manual: return "手动"
-        case .system: return "系统默认"
+        case .auto: return String(localized: "自动曲线")
+        case .manual: return String(localized: "手动")
+        case .system: return String(localized: "系统默认")
         }
     }
 }
@@ -153,11 +153,11 @@ enum MenuBarDisplayMode: String, CaseIterable, Identifiable, Codable {
 
     var title: String {
         switch self {
-        case .iconOnly: return "仅图标"
-        case .iconTemp: return "图标 + 温度"
-        case .iconRPM: return "图标 + 转速"
-        case .iconTempRPM: return "图标 + 温度 + 转速"
-        case .tempRPM: return "温度 + 转速"
+        case .iconOnly: return String(localized: "仅图标")
+        case .iconTemp: return String(localized: "图标 + 温度")
+        case .iconRPM: return String(localized: "图标 + 转速")
+        case .iconTempRPM: return String(localized: "图标 + 温度 + 转速")
+        case .tempRPM: return String(localized: "温度 + 转速")
         }
     }
 
@@ -178,10 +178,10 @@ enum TemperatureColorBand: String, CaseIterable {
 
     var title: String {
         switch self {
-        case .cold: return "低温"
-        case .normal: return "正常"
-        case .warm: return "偏高"
-        case .hot: return "过热"
+        case .cold: return String(localized: "低温")
+        case .normal: return String(localized: "正常")
+        case .warm: return String(localized: "偏高")
+        case .hot: return String(localized: "过热")
         }
     }
 

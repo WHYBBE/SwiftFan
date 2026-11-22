@@ -30,30 +30,31 @@ struct PreferencesView: View {
             Section {
                 VStack(alignment: .leading, spacing: 10) {
                     pollRow(
-                        title: "菜单栏收起",
-                        subtitle: "仅状态栏图标时 · 默认 8 秒",
+                        title: String(localized: "菜单栏收起"),
+                        subtitle: String(localized: "仅状态栏图标时 · 默认 8 秒"),
                         value: $controller.backgroundPollInterval,
                         range: 1...15,
                         defaultValue: 8
                     )
                     Divider()
                     pollRow(
-                        title: "菜单栏展开",
-                        subtitle: "弹出面板打开时 · 默认 2 秒",
+                        title: String(localized: "菜单栏展开"),
+                        subtitle: String(localized: "弹出面板打开时 · 默认 2 秒"),
                         value: $controller.menuBarPollInterval,
                         range: 1...10,
                         defaultValue: 2
                     )
                     Divider()
                     pollRow(
-                        title: "主窗口",
-                        subtitle: "主界面打开时 · 默认 1 秒",
+                        title: String(localized: "主窗口"),
+                        subtitle: String(localized: "主界面打开时 · 默认 1 秒"),
                         value: $controller.mainWindowPollInterval,
                         range: 1...5,
                         defaultValue: 1
                     )
                 }
-                Text("当前生效：\(activityLabel) · \(String(format: "%.0f", controller.activePollInterval)) 秒")
+                Text(String(format: String(localized: "当前生效：%@ · %.0f 秒"),
+                            activityLabel, controller.activePollInterval))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             } header: {
@@ -86,9 +87,9 @@ struct PreferencesView: View {
 
     private var activityLabel: String {
         switch controller.uiActivity {
-        case .background: return "菜单栏收起"
-        case .menuBarPopover: return "菜单栏展开"
-        case .mainWindow: return "主窗口"
+        case .background: return String(localized: "菜单栏收起")
+        case .menuBarPopover: return String(localized: "菜单栏展开")
+        case .mainWindow: return String(localized: "主窗口")
         }
     }
 
@@ -108,7 +109,7 @@ struct PreferencesView: View {
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
-                Text("\(Int(value.wrappedValue)) 秒")
+                Text(String(format: String(localized: "%lld 秒"), Int(value.wrappedValue)))
                     .font(.body.monospacedDigit())
                     .foregroundStyle(.secondary)
                     .frame(minWidth: 40, alignment: .trailing)
@@ -120,7 +121,7 @@ struct PreferencesView: View {
                         .font(.caption.weight(.semibold))
                 }
                 .buttonStyle(.borderless)
-                .help("恢复默认 \(Int(defaultValue)) 秒")
+                .help(Text(String(format: String(localized: "恢复默认 %lld 秒"), Int(defaultValue))))
                 .disabled(value.wrappedValue == defaultValue)
                 .opacity(value.wrappedValue == defaultValue ? 0.35 : 1)
             }
@@ -168,11 +169,16 @@ struct PreferencesView: View {
             return " · \(TemperatureColorBand.band(for: t).title)"
         }()
         switch controller.menuBarDisplayMode {
-        case .iconOnly: return "预览：[风扇图标]\(colorNote)"
-        case .iconTemp: return "预览：[图标] \(temp)\(colorNote)"
-        case .iconRPM: return "预览：[图标] \(rpm)"
-        case .iconTempRPM: return "预览：[图标] \(temp) \(rpm)\(colorNote)"
-        case .tempRPM: return "预览：\(temp) \(rpm)\(colorNote)"
+        case .iconOnly:
+            return String(format: String(localized: "预览：[风扇图标]%@"), colorNote)
+        case .iconTemp:
+            return String(format: String(localized: "预览：[图标] %@%@"), temp, colorNote)
+        case .iconRPM:
+            return String(format: String(localized: "预览：[图标] %@"), rpm)
+        case .iconTempRPM:
+            return String(format: String(localized: "预览：[图标] %@ %@%@"), temp, rpm, colorNote)
+        case .tempRPM:
+            return String(format: String(localized: "预览：%@ %@%@"), temp, rpm, colorNote)
         }
     }
 
@@ -181,7 +187,7 @@ struct PreferencesView: View {
             Circle()
                 .fill(Color(nsColor: band.nsColor))
                 .frame(width: 8, height: 8)
-            Text("\(band.title)：\(band.rangeDescription)")
+            Text(String(format: String(localized: "%@：%@"), band.title, band.rangeDescription))
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
@@ -238,7 +244,7 @@ enum AppAbout {
             .foregroundColor: NSColor.secondaryLabelColor,
             .paragraphStyle: para
         ]
-        credits.append(NSAttributedString(string: "基于 Swift / SwiftUI 的 macOS 风扇控制工具\n\n", attributes: attrs))
+        credits.append(NSAttributedString(string: String(localized: "基于 Swift / SwiftUI 的 macOS 风扇控制工具") + "\n\n", attributes: attrs))
         credits.append(NSAttributedString(string: "MIT License\n", attributes: attrs))
         credits.append(NSAttributedString(
             string: githubURL,
@@ -285,9 +291,13 @@ struct DiagnosticsView: View {
 
             Section("运行状态") {
                 LabeledContent("平台", value: platformText)
-                LabeledContent("SMC", value: controller.smcAvailable ? "已连接" : "不可用")
+                LabeledContent("SMC", value: controller.smcAvailable
+                               ? String(localized: "已连接")
+                               : String(localized: "不可用"))
                 LabeledContent("数据源", value: controller.dataSource)
-                LabeledContent("Helper", value: controller.helperRunning ? "运行中" : "未运行")
+                LabeledContent("Helper", value: controller.helperRunning
+                               ? String(localized: "运行中")
+                               : String(localized: "未运行"))
                 LabeledContent("刷新", value: "\(activityLabel) · \(Int(controller.activePollInterval))s")
                 if let err = controller.lastError {
                     Text(err)
@@ -336,7 +346,9 @@ struct DiagnosticsView: View {
                     _ = controller.runDiagnostics()
                     controller.refresh()
                 }
-                Text(controller.diagnosticsText.isEmpty ? "暂无" : controller.diagnosticsText)
+                Text(controller.diagnosticsText.isEmpty
+                     ? String(localized: "暂无")
+                     : controller.diagnosticsText)
                     .font(.system(.caption, design: .monospaced))
                     .textSelection(.enabled)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -358,15 +370,15 @@ struct DiagnosticsView: View {
         switch controller.platform {
         case .appleSilicon: return "Apple Silicon"
         case .intel: return "Intel"
-        case .unknown: return "未知"
+        case .unknown: return String(localized: "未知")
         }
     }
 
     private var activityLabel: String {
         switch controller.uiActivity {
-        case .background: return "菜单栏收起"
-        case .menuBarPopover: return "菜单栏展开"
-        case .mainWindow: return "主窗口"
+        case .background: return String(localized: "菜单栏收起")
+        case .menuBarPopover: return String(localized: "菜单栏展开")
+        case .mainWindow: return String(localized: "主窗口")
         }
     }
 }

@@ -6,6 +6,8 @@
 	<string>me.whynbnb.SwiftFan</string>
 	<key>CFBundleName</key>
 	<string>SwiftFan</string>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>zh-Hans</string>
 	<key>CFBundleDisplayName</key>
 	<string>SwiftFan</string>
 	<key>CFBundleVersion</key>
