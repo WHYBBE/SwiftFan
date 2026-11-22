@@ -213,12 +213,18 @@ enum AppAbout {
     static let githubURL = "https://github.com/whynbnb/SwiftFan"
 
     static func show() {
-        // 图标：有 AppIcon 时用，否则用风扇符号占位（未来补充正式图标）
+        // 图标：优先系统已加载的应用图标（.icns / 资源目录），否则用风扇符号占位
         let icon: NSImage = {
-            if let appIcon = NSImage(named: "AppIcon") { return appIcon }
-            let symbol = NSImage(systemSymbolName: "fan.fill", accessibilityDescription: "SwiftFan")
-            symbol?.size = NSSize(width: 128, height: 128)
-            return symbol ?? NSApplication.shared.applicationIconImage
+            if let appIcon = NSApplication.shared.applicationIconImage,
+               appIcon.size.width > 1 {
+                return appIcon
+            }
+            if let named = NSImage(named: "AppIcon") { return named }
+            if let symbol = NSImage(systemSymbolName: "fan.fill", accessibilityDescription: "SwiftFan") {
+                symbol.size = NSSize(width: 128, height: 128)
+                return symbol
+            }
+            return NSImage(size: NSSize(width: 128, height: 128))
         }()
 
         let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.1"

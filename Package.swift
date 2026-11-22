@@ -24,7 +24,7 @@ let package = Package(
             name: "SwiftFan",
             dependencies: ["CSMC"],
             path: "Sources/SwiftFan",
-            exclude: ["Resources/Info.plist"],
+            exclude: ["Resources/Info.plist", "Resources/Assets.xcassets"],
             linkerSettings: [
                 .linkedFramework("IOKit"),
                 .linkedFramework("AppKit"),

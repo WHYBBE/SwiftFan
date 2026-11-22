@@ -29,6 +29,26 @@ if [[ -x "$BUILD_DIR/SwiftFanHelper" ]]; then
   chmod +x "$MACOS/SwiftFanHelper"
 fi
 
+# 应用图标：从 Assets.xcassets 的 AppIcon 生成 .icns
+ICONSET_SRC="$ROOT/Sources/SwiftFan/Resources/Assets.xcassets/AppIcon.appiconset"
+if [[ -d "$ICONSET_SRC" ]]; then
+  echo "→ Building AppIcon.icns..."
+  TMP_ICONSET="$(mktemp -d)/AppIcon.iconset"
+  mkdir -p "$TMP_ICONSET"
+  cp "$ICONSET_SRC/appicon-mac-16@1x.png"   "$TMP_ICONSET/icon_16x16.png"
+  cp "$ICONSET_SRC/appicon-mac-16@2x.png"   "$TMP_ICONSET/icon_16x16@2x.png"
+  cp "$ICONSET_SRC/appicon-mac-32@1x.png"   "$TMP_ICONSET/icon_32x32.png"
+  cp "$ICONSET_SRC/appicon-mac-32@2x.png"   "$TMP_ICONSET/icon_32x32@2x.png"
+  cp "$ICONSET_SRC/appicon-mac-128@1x.png"  "$TMP_ICONSET/icon_128x128.png"
+  cp "$ICONSET_SRC/appicon-mac-128@2x.png"  "$TMP_ICONSET/icon_128x128@2x.png"
+  cp "$ICONSET_SRC/appicon-mac-256@1x.png"  "$TMP_ICONSET/icon_256x256.png"
+  cp "$ICONSET_SRC/appicon-mac-256@2x.png"  "$TMP_ICONSET/icon_256x256@2x.png"
+  cp "$ICONSET_SRC/appicon-mac-512@1x.png"  "$TMP_ICONSET/icon_512x512.png"
+  cp "$ICONSET_SRC/appicon-mac-512@2x.png"  "$TMP_ICONSET/icon_512x512@2x.png"
+  iconutil -c icns "$TMP_ICONSET" -o "$RESOURCES/AppIcon.icns"
+  rm -rf "$(dirname "$TMP_ICONSET")"
+fi
+
 # Info.plist
 cat > "$CONTENTS/Info.plist" <<'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>

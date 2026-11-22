@@ -29,6 +29,7 @@
 		DBD18B5FBB086D044C5342FB /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BEC5B855BC75D140528400A /* ContentView.swift */; };
 		E4EBD7E1563246E61D55D8B3 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3E34B8318B7C682058035476 /* SwiftUI.framework */; };
 		E6848D9246364D5C1E29550F /* CurveEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52DF4D95D88A64E3E3369752 /* CurveEditorView.swift */; };
+		E84FC3FB89D5028DD058D710 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 2385E0851867D918BFFF7D7F /* Assets.xcassets */; };
 		EBC2904C5A565B176CA4D645 /* libCSMC.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 3B9E8083AC1C89816C1944F9 /* libCSMC.a */; };
 		F5C71B1BA93BFBA1D041D2F4 /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DCFE1DEAF0CA815EF0AC3B5 /* main.swift */; };
 		FAEFE56BBD81FA635677BFD9 /* SwiftFanHelper in Resources */ = {isa = PBXBuildFile; fileRef = A73A2DECB8C71632C7C33C1C /* SwiftFanHelper */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
@@ -82,6 +83,7 @@
 
 /* Begin PBXFileReference section */
 		0BEC5B855BC75D140528400A /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		2385E0851867D918BFFF7D7F /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		282E23892DDC1AECE82F1AE7 /* module.modulemap */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.module-map"; path = module.modulemap; sourceTree = "<group>"; };
 		2A7893243D7B10595B1AA123 /* FanController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FanController.swift; sourceTree = "<group>"; };
 		2C6649A9D0F7E8BF416F5BD8 /* smc_bridge.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = smc_bridge.h; sourceTree = "<group>"; };
@@ -140,6 +142,14 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		1E881BEE34D6D25A35E92FD4 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				2385E0851867D918BFFF7D7F /* Assets.xcassets */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
 		60A1E93E4FB63EBF484F0C59 /* Models */ = {
 			isa = PBXGroup;
 			children = (
@@ -259,6 +269,7 @@
 			children = (
 				EFF5D12EDDB8B1DE4ABC5ABA /* App */,
 				60A1E93E4FB63EBF484F0C59 /* Models */,
+				1E881BEE34D6D25A35E92FD4 /* Resources */,
 				E2E944BCEEC2BC5E4BD8F1EA /* Services */,
 				CDE44F5099B37632DCB0ACBD /* Views */,
 				9653EBD053FE78447D7F0EE5 /* SwiftFanApp.swift */,
@@ -354,7 +365,7 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
-				LastUpgradeCheck = 1430;
+				LastUpgradeCheck = 1600;
 				TargetAttributes = {
 					07A59A3C590341581E351AC4 = {
 						ProvisioningStyle = Automatic;
@@ -397,6 +408,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				E84FC3FB89D5028DD058D710 /* Assets.xcassets in Resources */,
 				FAEFE56BBD81FA635677BFD9 /* SwiftFanHelper in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -502,7 +514,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = Xcode/SwiftFan.entitlements;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = NO;
 				HEADER_SEARCH_PATHS = (
 					"$(SRCROOT)/Sources/CSMC/include",
@@ -512,7 +524,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.1.0;
+				MARKETING_VERSION = 1.1;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ObjC",
@@ -532,7 +544,7 @@
 			buildSettings = {
 				COMBINE_HIDPI_IMAGES = YES;
 				CREATE_INFOPLIST_SECTION_IN_BINARY = YES;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 1;
 				HEADER_SEARCH_PATHS = (
 					"$(SRCROOT)/Sources/CSMC/include",
 				);
@@ -540,7 +552,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.1.0;
+				MARKETING_VERSION = 1.1;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ObjC",
@@ -612,7 +624,7 @@
 			buildSettings = {
 				COMBINE_HIDPI_IMAGES = YES;
 				CREATE_INFOPLIST_SECTION_IN_BINARY = YES;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 1;
 				HEADER_SEARCH_PATHS = (
 					"$(SRCROOT)/Sources/CSMC/include",
 				);
@@ -620,7 +632,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.1.0;
+				MARKETING_VERSION = 1.1;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ObjC",
@@ -727,7 +739,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = Xcode/SwiftFan.entitlements;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = NO;
 				HEADER_SEARCH_PATHS = (
 					"$(SRCROOT)/Sources/CSMC/include",
@@ -737,7 +749,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.1.0;
+				MARKETING_VERSION = 1.1;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ObjC",
