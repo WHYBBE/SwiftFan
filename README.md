@@ -9,8 +9,8 @@
 <p align="center">A lightweight fan control app for macOS, built with Swift and SwiftUI.</p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Swift-5.9-F05138?logo=swift&logoColor=white" alt="Swift 5.9">
-  <img src="https://img.shields.io/badge/macOS-13%2B-000000?logo=apple&logoColor=white" alt="macOS 13+">
+  <img src="https://img.shields.io/badge/Swift-6.0-F05138?logo=swift&logoColor=white" alt="Swift 6.0">
+  <img src="https://img.shields.io/badge/macOS-15%2B-000000?logo=apple&logoColor=white" alt="macOS 15+">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-2ea44f" alt="MIT License"></a>
 </p>
 
@@ -54,9 +54,9 @@
 
 ## Requirements
 
-- macOS 13 or later
-- Swift 5.9 or later
-- Xcode 15 or later (for release builds / Archive)
+- macOS 15 or later
+- Swift 6.0 or later
+- Xcode 16 or later (for release builds / Archive)
 - Optional: [XcodeGen](https://github.com/yonaskolb/XcodeGen) to regenerate the Xcode project
 
 ## Getting Started

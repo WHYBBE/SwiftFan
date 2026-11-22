@@ -3,6 +3,7 @@ import IOKit
 import CSMC
 
 /// 通过 C bridge 访问 AppleSMC（保证结构体布局与 selector 正确）。
+@MainActor
 final class SMCService {
     static let shared = SMCService()
 
@@ -15,10 +16,6 @@ final class SMCService {
     private init() {
         platform = Self.detectPlatform()
         structSize = Int(SMCBridgeStructSize())
-    }
-
-    deinit {
-        close()
     }
 
     @discardableResult
@@ -220,7 +217,7 @@ final class SMCService {
                 typeStr.withUnsafeMutableBufferPointer { buf in
                     SMCBridgeFourCCString(type, buf.baseAddress!)
                 }
-                let typeName = String(cString: typeStr)
+                let typeName = fourCCString(typeStr)
                 let val: String
                 if key == "FNum" {
                     val = readUInt8(key).map(String.init) ?? "?"
@@ -260,7 +257,12 @@ final class SMCService {
         typeStr.withUnsafeMutableBufferPointer { buf in
             SMCBridgeFourCCString(type, buf.baseAddress!)
         }
-        return String(cString: typeStr)
+        return fourCCString(typeStr)
+    }
+
+    private func fourCCString(_ chars: [CChar]) -> String {
+        let bytes = chars.prefix { $0 != 0 }.map { UInt8(bitPattern: $0) }
+        return String(decoding: bytes, as: UTF8.self)
     }
 
     private func readRaw(_ key: String) -> (data: [UInt8], type: String)? {
@@ -276,7 +278,7 @@ final class SMCService {
         typeStr.withUnsafeMutableBufferPointer { buf in
             SMCBridgeFourCCString(type, buf.baseAddress!)
         }
-        return (Array(buffer.prefix(Int(len))), String(cString: typeStr))
+        return (Array(buffer.prefix(Int(len))), fourCCString(typeStr))
     }
 
     private func writeBytes(_ key: String, bytes: [UInt8]) -> Bool {

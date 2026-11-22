@@ -27,7 +27,7 @@ for key in keys {
     }
     var typeBuf = [CChar](repeating: 0, count: 5)
     typeBuf.withUnsafeMutableBufferPointer { SMCBridgeFourCCString(type, $0.baseAddress!) }
-    let typeName = String(cString: typeBuf)
+    let typeName = String(decoding: typeBuf.prefix { $0 != 0 }.map { UInt8(bitPattern: $0) }, as: UTF8.self)
 
     var bytes = [UInt8](repeating: 0, count: 32)
     var len: UInt32 = 32

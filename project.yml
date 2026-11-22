@@ -2,20 +2,20 @@ name: SwiftFan
 options:
   bundleIdPrefix: me.whynbnb
   deploymentTarget:
-    macOS: "13.0"
+    macOS: "15.0"
   createIntermediateGroups: true
   groupSortPosition: top
   developmentLanguage: zh-Hans
 settings:
   base:
-    SWIFT_VERSION: "5.9"
-    MACOSX_DEPLOYMENT_TARGET: "13.0"
+    SWIFT_VERSION: "6.0"
+    MACOSX_DEPLOYMENT_TARGET: "15.0"
     CLANG_ENABLE_MODULES: YES
     ENABLE_HARDENED_RUNTIME: YES
     CODE_SIGN_STYLE: Automatic
     # SMC / 风扇控制不能开沙盒
     ENABLE_APP_SANDBOX: NO
-    SWIFT_STRICT_CONCURRENCY: minimal
+    SWIFT_STRICT_CONCURRENCY: complete
 packages: {}
 targets:
   CSMC:

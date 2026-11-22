@@ -1,10 +1,10 @@
-// swift-tools-version: 5.9
+// swift-tools-version: 6.0
 import PackageDescription
 
 let package = Package(
     name: "SwiftFan",
     platforms: [
-        .macOS(.v13)
+        .macOS(.v15)
     ],
     products: [
         .executable(name: "SwiftFan", targets: ["SwiftFan"]),
@@ -47,5 +47,6 @@ let package = Package(
                 .linkedFramework("IOKit")
             ]
         )
-    ]
+    ],
+    swiftLanguageModes: [.v6]
 )

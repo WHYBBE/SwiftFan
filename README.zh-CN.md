@@ -9,8 +9,8 @@
 <p align="center">基于 Swift / SwiftUI 的 macOS 风扇控制工具。</p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Swift-5.9-F05138?logo=swift&logoColor=white" alt="Swift 5.9">
-  <img src="https://img.shields.io/badge/macOS-13%2B-000000?logo=apple&logoColor=white" alt="macOS 13+">
+  <img src="https://img.shields.io/badge/Swift-6.0-F05138?logo=swift&logoColor=white" alt="Swift 6.0">
+  <img src="https://img.shields.io/badge/macOS-15%2B-000000?logo=apple&logoColor=white" alt="macOS 15+">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-2ea44f" alt="MIT License"></a>
 </p>
 
@@ -53,9 +53,9 @@
 
 ## 要求
 
-- macOS 13+
-- Swift 5.9+
-- Xcode 15+（发布 / Archive）
+- macOS 15+
+- Swift 6.0+
+- Xcode 16+（发布 / Archive）
 - 可选：[XcodeGen](https://github.com/yonaskolb/XcodeGen)（重新生成 `.xcodeproj`）
 
 ## 开始使用

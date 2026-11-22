@@ -39,7 +39,7 @@ struct CurveEditorView: View {
                 TextField("曲线名称", text: $editingCurve.name)
                     .textFieldStyle(.roundedBorder)
                     .frame(maxWidth: 220)
-                    .onChange(of: editingCurve.name) { _ in
+                    .onChange(of: editingCurve.name) { _, _ in
                         commitEditingCurve(normalize: false)
                     }
 
@@ -146,12 +146,12 @@ struct CurveEditorView: View {
         .onAppear {
             ensureSelectedPoint()
         }
-        .onChange(of: controller.selectedCurveID) { _ in
+        .onChange(of: controller.selectedCurveID) { _, _ in
             editingCurve = controller.activeCurve
             selectedPointID = nil
             ensureSelectedPoint()
         }
-        .onChange(of: editingCurve.points.count) { _ in
+        .onChange(of: editingCurve.points.count) { _, _ in
             ensureSelectedPoint()
         }
         .onDisappear {

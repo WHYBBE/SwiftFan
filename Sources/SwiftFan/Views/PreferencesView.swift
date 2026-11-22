@@ -218,6 +218,7 @@ enum AppSettings {
 enum AppAbout {
     static let githubURL = "https://github.com/whynbnb/SwiftFan"
 
+    @MainActor
     static func show() {
         // 图标：优先系统已加载的应用图标（.icns / 资源目录），否则用风扇符号占位
         let icon: NSImage = {

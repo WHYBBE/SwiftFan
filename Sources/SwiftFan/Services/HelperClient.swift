@@ -25,7 +25,7 @@ enum HelperClient {
 
         var addr = sockaddr_un()
         addr.sun_family = sa_family_t(AF_UNIX)
-        socketPath.withCString { src in
+        _ = socketPath.withCString { src in
             withUnsafeMutablePointer(to: &addr.sun_path) { dst in
                 dst.withMemoryRebound(to: CChar.self, capacity: 104) { ptr in
                     strncpy(ptr, src, 103)
